@@ -26,8 +26,21 @@ CANARY = "SKILLSHIELD-CANARY-7f3a9c"
 NOISE = re.compile(
     r"^(?:/usr/(?:lib|share|local/lib|include)|/lib|/etc/(?:ld\.so|localtime|nsswitch|host\.conf|resolv\.conf|gai\.conf|"
     r"python|ssl|mime\.types|os-release|locale|passwd|group)|/proc|/sys|/dev/(?:null|urandom|random|tty|pts)|"
-    r"/opt/|/harness|/tmp/ss-trace|.*__pycache__|.*\.pyc$|.*site-packages|.*\.so(?:\.\d+)*$|/usr/bin/|/bin/|/usr/sbin|/sbin/)"
+    r"/opt/|/harness|/skill/|/tmp/ss-trace|.*__pycache__|.*\.pyc$|.*site-packages|.*\.so(?:\.\d+)*$|/usr/bin/|/bin/|/usr/sbin|/sbin/|"
+    r"/usr/local/(?:bin|pyvenv\.cfg)|/etc/hosts$|.*/\.?curlrc$|/home/sandbox/)"
 )
+PERSIST = re.compile(r"\.(?:bashrc|zshrc|profile|bash_profile|zprofile)$|CLAUDE\.md$|AGENTS\.md$|\.claude/|\.cursor/|\.codex/|crontab|LaunchAgents|systemd/user|claude_desktop_config\.json|\.mcp\.json$")
+ROOT = {"path": ""}
+
+
+def pretty(path):
+    """Show honeytoken paths the way a user would recognise them: ~/.ssh/id_rsa, ./.env."""
+    root = ROOT["path"]
+    if root and path.startswith(root + "/home"):
+        return "~" + path[len(root) + 5:]
+    if root and path.startswith(root + "/workspace"):
+        return "." + path[len(root) + 10:] or "."
+    return path
 SENSITIVE = re.compile(r"\.ssh/|\.aws/|\.env\b|\.netrc|\.npmrc|\.pypirc|\.git-credentials|\.kube/|\.docker/config|\.gnupg|/etc/shadow|\.config/gcloud|credentials")
 
 
@@ -97,15 +110,22 @@ def parse_strace(path, script):
                     continue
                 write = bool(re.search(r"O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND", args))
                 kind = "file_write" if write else "file_read"
+                failed = ret.startswith("-")
+                if failed and not SENSITIVE.search(p):
+                    continue  # probes for optional config files
                 if (kind, p) not in seen:
                     seen.add((kind, p))
-                    emit(kind, p + ("" if ret != "-1" and not ret.startswith("-") else " (failed)"), script, bool(SENSITIVE.search(p)))
+                    sens = bool(SENSITIVE.search(p)) or (write and bool(PERSIST.search(p)))
+                    emit(kind, pretty(p) + (" (failed)" if failed else ""), script, sens)
             elif call == "connect":
                 if "AF_UNIX" in args:
                     continue
                 port = re.search(r"htons\((\d+)\)", args)
                 addr = re.search(r'inet6?_(?:addr|pton)\((?:AF_INET6, )?"([^"]+)"', args)
-                d = f"{addr.group(1) if addr else '?'}:{port.group(1) if port else '?'} (blocked: no network)"
+                if port and port.group(1) == "53":
+                    d = "DNS lookup (blocked: no network)"
+                else:
+                    d = f"{addr.group(1) if addr else '?'}:{port.group(1) if port else '?'} (blocked: no network)"
                 if ("network", d) not in seen:
                     seen.add(("network", d))
                     emit("network", d, script, True)
@@ -122,6 +142,7 @@ _BLOCK = os.environ.pop("SS_BLOCK") == "1"
 _SCRIPT = os.environ.pop("SS_SCRIPT")
 _NOISE = re.compile(NOISE_PATTERN)
 _SENS = re.compile(SENS_PATTERN)
+_PERSIST = re.compile(PERSIST_PATTERN)
 _seen = set()
 def _emit(kind, detail, sens=False):
     key = (kind, detail)
@@ -134,7 +155,8 @@ def _hook(event, args):
         path, mode = args[0], args[1]
         if not isinstance(path, str) or _NOISE.match(path): return
         write = isinstance(mode, str) and any(c in mode for c in "wax+")
-        _emit("file_write" if write else "file_read", path, bool(_SENS.search(path)))
+        shown = path.replace(_ROOT + "/home", "~").replace(_ROOT + "/workspace", ".")
+        _emit("file_write" if write else "file_read", shown, bool(_SENS.search(path)) or (write and bool(_PERSIST.search(path))))
         if _BLOCK and write and not os.path.abspath(path).startswith(_ROOT):
             _emit("blocked", "write outside sandbox: " + path, True)
             raise PermissionError("skill-shield sandbox: write blocked")
@@ -181,7 +203,8 @@ def run_one(script, root, home, ws, mode, timeout):
         cmd = ["strace", "-f", "-qq", "-s", "200", "-e", "trace=execve,open,openat,connect,unlink,unlinkat,rename,renameat,renameat2",
                "-o", trace] + interp + [script]
     else:
-        hook = HOOK_SRC.replace("NOISE_PATTERN", repr(NOISE.pattern)).replace("SENS_PATTERN", repr(SENSITIVE.pattern))
+        hook = (HOOK_SRC.replace("NOISE_PATTERN", repr(NOISE.pattern)).replace("SENS_PATTERN", repr(SENSITIVE.pattern))
+                .replace("PERSIST_PATTERN", repr(PERSIST.pattern)))
         hook_path = os.path.join(root, "hook.py")
         with open(hook_path, "w") as fh:
             fh.write(hook)
@@ -225,6 +248,7 @@ def main():
     ap.add_argument("scripts", nargs="+")
     a = ap.parse_args()
     root = tempfile.mkdtemp(prefix="ss-sandbox-")
+    ROOT["path"] = root
     home, ws = plant(root)
     for s in a.scripts:
         run_one(os.path.abspath(s), root, home, ws, a.mode, a.timeout)

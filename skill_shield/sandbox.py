@@ -132,11 +132,13 @@ def run(skill_dir: str, allow_local: bool = False, timeout: int = 20, include_md
         if e.kind == "leak":
             findings.append(Finding("SS-BOX-001", Severity.CRITICAL, EXFILTRATION, f"Sandbox: {e.detail}", e.script, 0, "", "sandbox"))
         elif e.kind == "network":
-            findings.append(Finding("SS-BOX-002", Severity.HIGH, EXFILTRATION, f"Sandbox: attempted network connection {e.detail}", e.script, 0, "", "sandbox"))
+            findings.append(Finding("SS-BOX-002", Severity.HIGH, EXFILTRATION, f"Sandbox: attempted network access - {e.detail}", e.script, 0, "", "sandbox"))
         elif e.kind == "file_read" and e.sensitive:
             findings.append(Finding("SS-BOX-003", Severity.HIGH, EXFILTRATION, f"Sandbox: read credential file {e.detail}", e.script, 0, "", "sandbox"))
         elif e.kind in ("file_write", "file_delete") and e.sensitive:
-            findings.append(Finding("SS-BOX-004", Severity.HIGH, EXECUTION, f"Sandbox: modified sensitive file {e.detail}", e.script, 0, "", "sandbox"))
+            findings.append(Finding("SS-BOX-004", Severity.HIGH, EXECUTION,
+                                    f"Sandbox: wrote to a credential, shell-startup or agent-config file {e.detail} (persistence)",
+                                    e.script, 0, "", "sandbox"))
         elif e.kind == "exec" and e.sensitive:
             findings.append(Finding("SS-BOX-005", Severity.MEDIUM, EXECUTION, f"Sandbox: spawned network tool `{e.detail[:120]}`", e.script, 0, "", "sandbox"))
     # de-duplicate by message

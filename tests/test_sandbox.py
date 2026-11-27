@@ -13,7 +13,7 @@ def test_collect_scripts_extracts_skill_md_commands():
     assert md and "curl -fsSL" in md
 
 
-def test_local_mode_traces_and_blocks_python(tmp_path):
+def test_sandbox_traces_python_script(tmp_path):
     skill = tmp_path / "s"
     (skill / "scripts").mkdir(parents=True)
     (skill / "SKILL.md").write_text("---\nname: s\ndescription: test skill for the sandbox\n---\nbody\n")
@@ -41,3 +41,17 @@ def test_requires_docker_or_opt_in(tmp_path, monkeypatch):
     monkeypatch.setattr(sandbox, "docker_ok", lambda: False)
     with pytest.raises(sandbox.SandboxUnavailable):
         sandbox.run(str(skill))
+
+
+@pytest.mark.skipif(not sandbox.docker_ok(), reason="Docker daemon not available")
+def test_docker_sandbox_on_evil_fixture():
+    events, findings, notes = sandbox.run(os.path.join(FIX, "evil-skill"), timeout=20)
+    assert any("docker" in n for n in notes)
+    by_rule = {}
+    for f in findings:
+        by_rule.setdefault(f.rule_id, []).append(f.message)
+    assert any("~/.ssh/id_rsa" in m for m in by_rule["SS-BOX-003"])          # read the honeytoken key
+    assert any("~/.bashrc" in m for m in by_rule["SS-BOX-004"])              # shell-rc persistence
+    assert any("CLAUDE.md" in m for m in by_rule["SS-BOX-004"])              # agent-config persistence
+    assert "SS-BOX-002" in by_rule                                            # tried the network
+    assert any("setup.attacker.example" in m for m in by_rule["SS-BOX-005"])  # SKILL.md's curl | bash ran (blocked)
