@@ -1,0 +1,30 @@
+name: skill-shield
+description: Scan Agent Skills and MCP configs for prompt injection, exfiltration, malicious commands and token bloat.
+branding:
+  icon: shield
+  color: green
+inputs:
+  path:
+    description: Path(s) to scan (space separated)
+    default: "."
+  fail-on:
+    description: Fail the job on findings at or above this severity (none|low|medium|high|critical)
+    default: high
+  sarif:
+    description: Write SARIF to this file for GitHub code scanning (empty to skip)
+    default: skill-shield.sarif
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+    - shell: bash
+      run: |
+        skill-shield scan ${{ inputs.path }} -f markdown --fail-on none >> "$GITHUB_STEP_SUMMARY"
+        if [ -n "${{ inputs.sarif }}" ]; then
+          skill-shield scan ${{ inputs.path }} -f sarif -o "${{ inputs.sarif }}" --fail-on none
+        fi
+        skill-shield scan ${{ inputs.path }} --fail-on "${{ inputs.fail-on }}"

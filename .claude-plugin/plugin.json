@@ -1,0 +1,9 @@
+{
+  "name": "skill-shield",
+  "version": "0.1.0",
+  "description": "Security scanner and token-bloat auditor for third-party Agent Skills and MCP servers. Audit before you install.",
+  "author": { "name": "manishgoel90" },
+  "homepage": "https://github.com/manishgoel90/skill-shield",
+  "license": "MIT",
+  "keywords": ["security", "skills", "mcp", "prompt-injection", "tokens"]
+}

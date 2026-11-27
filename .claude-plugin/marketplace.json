@@ -1,0 +1,11 @@
+{
+  "name": "skill-shield",
+  "owner": { "name": "manishgoel90" },
+  "plugins": [
+    {
+      "name": "skill-shield",
+      "source": "./",
+      "description": "Audit third-party Agent Skills and MCP configs for prompt injection, secret exfiltration, malicious commands and token bloat before installing."
+    }
+  ]
+}
