@@ -9,6 +9,7 @@ description = "Security scanner and token-bloat auditor for third-party Agent Sk
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
+authors = [{ name = "manishgoel90 (AIMM Consulting)", email = "info@aimmconsulting.in" }]
 keywords = ["claude", "agent-skills", "mcp", "security", "prompt-injection", "llm", "tokens"]
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -28,6 +29,7 @@ skill-shield = "skill_shield.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/manishgoel90/skill-shield"
+Issues = "https://github.com/manishgoel90/skill-shield/issues"
 
 [tool.setuptools.packages.find]
 include = ["skill_shield*"]

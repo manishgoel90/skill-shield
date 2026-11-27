@@ -1,6 +1,9 @@
 {
   "name": "skill-shield",
-  "owner": { "name": "manishgoel90" },
+  "owner": {
+    "name": "manishgoel90 (AIMM Consulting)",
+    "email": "info@aimmconsulting.in"
+  },
   "plugins": [
     {
       "name": "skill-shield",

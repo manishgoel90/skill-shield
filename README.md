@@ -2,6 +2,13 @@
 
 **Audit Agent Skills and MCP servers before you install them.**
 
+[![CI](https://github.com/manishgoel90/skill-shield/actions/workflows/ci.yml/badge.svg)](https://github.com/manishgoel90/skill-shield/actions/workflows/ci.yml)
+![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
+![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+> Built by **[@manishgoel90](https://github.com/manishgoel90) · AIMM Consulting**. Need your agent, MCP server or skill library security-reviewed, or an AI agent built properly? **📩 [info@aimmconsulting.in](mailto:info@aimmconsulting.in)**
+
 `npx skills add …`, cloning a random `SKILL.md` repo, pasting an MCP server into `claude_desktop_config.json`: each one hands a stranger's instructions and scripts to an agent that can read your files and run shell commands. skill-shield is an open-source CLI and Agent Skill that checks a skill for **prompt injection, secret exfiltration and malicious commands**, and measures **how many tokens it adds to your context**, in seconds, with no API key.
 
 ```text
@@ -168,3 +175,20 @@ skill-shield scan tests/fixtures --fail-on none   # see every rule fire
 Rules live in [`skill_shield/rules/`](skill_shield/rules). Each regex rule declares the file kinds it applies to and a cheap substring prefilter. Add a fixture and a test with every new rule, including a false-positive guard taken from a real skill.
 
 MIT licensed.
+
+---
+
+## 👋 Work with the author
+
+skill-shield is built and maintained by **[@manishgoel90](https://github.com/manishgoel90)** at **AIMM Consulting**. I build and secure AI agents for companies:
+
+| | |
+|---|---|
+| 🔒 **Agent & MCP security reviews** | Audits of your skills, MCP servers, tool descriptions and agent permissions for prompt injection, data exfiltration and supply-chain risk, with fixes rather than just a report. |
+| 🧠 **Custom Agent Skills & MCP servers** | Production-grade skills and MCP integrations for Claude, Cursor, Codex and internal agents, designed for progressive disclosure and least privilege. |
+| 💸 **Token & cost optimisation** | Profiling and compressing system prompts, skills and agent context to cut API spend and improve accuracy. |
+| 🛠️ **CI guardrails** | skill-shield (or custom rules) wired into your pipeline so nothing unreviewed reaches your developers' agents. |
+
+**📩 [info@aimmconsulting.in](mailto:info@aimmconsulting.in)**. Tell me what you're building.
+
+If skill-shield caught something for you, a ⭐ helps others find it.
