@@ -66,9 +66,10 @@ def scan_files(files: List[SourceFile], ignore: Optional[Set[str]] = None) -> Li
     net_src = [p for p in net_src if not TEST_PATH.search(p)]
     same_file = sorted(set(secret_src) & set(net_src))
     if same_file and not already:
-        md_only = all(p.endswith(".md") for p in same_file)
+        # Text-level correlation in shell/JS/markdown is a heuristic (detectors match too); the Python AST
+        # version (SS-PY-007) is the high-confidence one.
         findings.append(Finding(
-            "SS-COR-001", Severity.MEDIUM if md_only else Severity.HIGH, EXFILTRATION,
+            "SS-COR-001", Severity.MEDIUM, EXFILTRATION,
             "Exfiltration chain: the same file touches credential stores and makes network calls",
             same_file[0], 0, f"files: {', '.join(same_file[:3])}", "correlation",
             "Verify no secret material can reach the outbound requests.",

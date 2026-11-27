@@ -98,6 +98,8 @@ def scan(f: SourceFile) -> List[Finding]:
         zw_positions = [p for p in zw_positions if not _in_char_class(p)]
     if data_file:
         zw_positions = []
+    if f.kind in ("python", "javascript", "shell"):  # BOM-stripping code (`replace(/^\ufeff/, '')`) is common
+        zw_positions = [p for p in zw_positions if text[p] != "\ufeff"]
     if bidi_positions:
         names = sorted({BIDI[text[i]] for i in bidi_positions})
         add("SS-UNI-003", Severity.HIGH, HIDDEN_TEXT,
@@ -120,7 +122,8 @@ def scan(f: SourceFile) -> List[Finding]:
     if f.kind in ("skill_md", "markdown"):
         for m in HTML_COMMENT_RE.finditer(text):
             body = m.group(1).strip()
-            if len(body) > 12 and INSTRUCTION_HINT.search(body):
+            machine_data = bool(re.match(r"^[\w:.-]*\s*[\[{]\s*\"", body))  # tool state like `name {"k": ...}`
+            if len(body) > 12 and not machine_data and INSTRUCTION_HINT.search(body):
                 add("SS-HID-001", Severity.HIGH, INJECTION,
                     "Instruction-like text hidden in an HTML comment (invisible on GitHub, visible to the agent)",
                     m.start(), snippet=body[:160],

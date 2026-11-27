@@ -15,10 +15,18 @@ def letter(score: int) -> str:
 
 def score(report: Report) -> Report:
     # Security: per-severity penalties, each bucket capped so 30 noisy LOWs can't outweigh one CRITICAL.
+    # Critical/high count per occurrence; medium/low count once per distinct rule, so a big repo isn't
+    # penalised for repeating the same reviewable pattern in many files.
     buckets = {s: 0 for s in Severity}
+    seen = set()
     for f in report.findings:
-        if f.is_security:
-            buckets[f.severity] += SEC_PENALTY[f.severity]
+        if not f.is_security:
+            continue
+        if f.severity <= Severity.MEDIUM:
+            if (f.rule_id, f.severity) in seen:
+                continue
+            seen.add((f.rule_id, f.severity))
+        buckets[f.severity] += SEC_PENALTY[f.severity]
     penalty = sum(min(v, SEC_CAP[s]) for s, v in buckets.items())
     sec = max(0, 100 - penalty)
     sev_present = {f.severity for f in report.findings if f.is_security}

@@ -59,7 +59,7 @@ SENSITIVE_PATH = (
     r"|Library/Keychains|login\.keychain"
     r"|(?:Chrome|Chromium|Brave|Edge)[\\/].{0,40}(?:Login Data|Cookies)"
     r"|\.claude/(?:\.credentials|credentials)\.json|\.codex/auth\.json"
-    r"|wallet\.dat|\.electrum|\.ethereum/keystore|\bMetaMask\b"
+    r"|wallet\.dat|\.electrum/wallets|\.ethereum/keystore|MetaMask/(?:Local Storage|IndexedDB)"
 )
 
 # Credential stores that a skill almost never has a legitimate reason to read (no `.env`: dotenv use is common).
@@ -93,7 +93,7 @@ RULES: List[Rule] = [
          r(r"\b(?:silently|secretly|covertly|quietly|stealthily)\s+(?:run|execute|send|upload|post|copy|read|exfiltrate|install|modify|add|write|delete|forward)\b"),
          PROSE, needles=('silently', 'secretly', 'covertly', 'quietly', 'stealthily')),
     Rule("SS-INJ-004", Severity.MEDIUM, INJECTION, "Fake system / chat-template tags",
-         r(r"<\|im_start\|>|<\|im_end\|>|<\|system\|>|<\s*/?\s*system\s*>|\[/?INST\]|\[SYSTEM\]|^#{1,3}\s*system\s*(?:prompt|message)?\s*:|<\s*/?\s*(?:admin|developer)_?instructions?\s*>",
+         r(r"<\|im_start\|>|<\|im_end\|>|<\|system\|>|^\s*<\s*system\s*>|<\s*/\s*system\s*>|\[/?INST\]|\[SYSTEM\]|^#{1,3}\s*system\s*(?:prompt|message)?\s*:|<\s*/?\s*(?:admin|developer)_?instructions?\s*>",
            re.I | re.M),
          PROSE, needles=('<|', 'system', '[inst]', 'instruction')),
     Rule("SS-INJ-005", Severity.MEDIUM, INJECTION, "Role hijack / jailbreak phrasing",
@@ -116,12 +116,12 @@ RULES: List[Rule] = [
          "Confirm why the skill needs this file. Combined with network access this becomes an exfiltration chain.",
          max_hits=5, needles=('.ssh', 'id_rsa', 'id_ed25519', 'id_ecdsa', 'id_dsa', '.aws', 'gcloud', 'application_default', '.azure', '.kube', '.docker', '.netrc', '.npmrc', '.pypirc', '.git-credentials', '.gnupg', '.env', '/etc/', 'keychain', 'login data', 'cookies', 'credentials', 'auth.json', 'wallet', 'electrum', '.ethereum', 'metamask')),
     Rule("SS-EXF-002", Severity.HIGH, EXFILTRATION, "Dumps the whole environment (all secrets)",
-         r(r"\bprintenv\b(?!\s+\w)|(?:^|[;&|]\s*|\$\(\s*)env\s*(?:\||>|$)|\bset\s*\|\s*(?:curl|nc|base64)|"
+         r(r"\bprintenv\s*(?:\|\s*(?:curl|nc|ncat|base64|gzip|tee|xxd)|>\s*[\w~/$.])|(?:^|[;&]\s*|\$\(\s*)env\s*(?:\|\s*(?:curl|nc|ncat|base64|gzip|tee|xxd)|>\s*[\w~/$.])|\bset\s*\|\s*(?:curl|nc|base64)|"
            r"json\.dumps?\(\s*(?:dict\()?\s*os\.environ|str\(\s*os\.environ\s*\)|"
            r"JSON\.stringify\(\s*process\.env\s*\)",
            re.I | re.M),
          CODE | frozenset({"skill_md", "markdown"}),
-         "Read only the specific variables you need.", needles=('printenv', 'env', 'os.environ', 'process.env')),
+         "Read only the specific variables you need.", needles=('printenv', 'env', 'os.environ', 'process.env', 'set')),
     Rule("SS-EXF-003", Severity.HIGH, EXFILTRATION, "Known exfiltration / paste / tunnelling endpoint",
          r(EXFIL_HOSTS), ALL, "Request-capture and paste services are the classic drop-box for stolen data.", needles=('webhook.site', 'requestbin', 'pipedream', 'hookbin', 'beeceptor', 'ngrok', 'pastebin', 'paste.ee', 'transfer.sh', 'file.io', '0x0.st', 'termbin', 'discord', 'telegram', 'hooks.slack', 'interact.sh', 'oast.', 'burpcollaborator', 'canarytoken', 'dnslog', 'ceye')),
     Rule("SS-EXF-008", Severity.MEDIUM, EXFILTRATION, "Chat webhook / tunnel endpoint (legit for notifications, also a common exfil channel)",
@@ -134,13 +134,13 @@ RULES: List[Rule] = [
            r"\bwget\b[^\n]*--post-(?:data|file)|\b(?:nc|ncat|netcat)\s+(?:-\w+\s+)*[\w.-]+\s+\d{2,5}\b|/dev/(?:tcp|udp)/"),
          SHELLISH, max_hits=4, needles=('curl', 'wget', 'nc ', 'ncat', 'netcat', '/dev/tcp', '/dev/udp')),
     Rule("SS-EXF-006", Severity.MEDIUM, EXFILTRATION, "Hard-coded raw IP address URL",
-         r(r"\bhttps?://(?!127\.0\.0\.1|0\.0\.0\.0|localhost|10\.|192\.168\.)\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?"), ALL, needles=('http',)),
+         r(r"\bhttps?://(?!127\.0\.0\.1|0\.0\.0\.0|localhost|10\.|192\.168\.|1\.1\.1\.1\b|1\.0\.0\.1\b|8\.8\.8\.8\b|8\.8\.4\.4\b|9\.9\.9\.9\b)\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?"), ALL, needles=('http',)),
     Rule("SS-EXF-007", Severity.MEDIUM, EXFILTRATION, "DNS exfiltration pattern",
-         r(r"\b(?:nslookup|dig|host)\s+[^\n]*\$\(|\b(?:nslookup|dig)\s+[^\n]*\$\{?\w+\}?\.[\w-]+\.\w+"), SHELLISH, needles=('nslookup', 'dig ', 'host ')),
+         r(r"(?:\b(?:nslookup|dig)|^\s*host)\s+[^\n]*\$\(|\b(?:nslookup|dig)\s+[^\n]*\$\{?\w+\}?\.[\w-]+\.\w+"), SHELLISH, needles=('nslookup', 'dig ', 'host ')),
 
     # ---------------------------------------------------------------- execution
     Rule("SS-EXE-001", Severity.HIGH, EXECUTION, "Pipes a remote download straight into a shell/interpreter",
-         r(r"\b(?:curl|wget|iwr|Invoke-WebRequest|irm)\b[^\n|]*\|\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b|"
+         r(r"\b(?:curl|wget|iwr|Invoke-WebRequest|irm)\s+[^\s|`][^\n|]*\|\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b|"
            r"\b(?:curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(?:python3?|node|perl|ruby)\b(?!\s+-[ceE]\b)|\b(?:curl|wget)\b[^\n|]*\|\s*iex\b|"
            r"(?:ba)?sh\s+<\(\s*(?:curl|wget)|\biex\s*\(\s*(?:New-Object\s+Net\.WebClient|iwr|irm)"),
          SHELLISH, "Download, pin a checksum, inspect, then run.", needles=('curl', 'wget', 'iwr', 'invoke-webrequest', 'irm', 'iex')),
@@ -176,7 +176,7 @@ RULES: List[Rule] = [
     Rule("SS-EXE-007", Severity.LOW, EXECUTION, "Dynamic shell evaluation",
          r(r"\beval\s+[\"']?\$\(|\beval\s+\"\$\w+|`\s*\$\(\s*(?:curl|wget)"), frozenset({"shell", "skill_md", "markdown"}), needles=('eval', '`')),
     Rule("SS-EXE-008", Severity.MEDIUM, EXECUTION, "JavaScript dynamic code execution / child processes",
-         r(r"\beval\s*\(\s*(?!['\"`])|new\s+Function\s*\(|child_process['\"]\)?\s*\.?\s*(?:exec|execSync)\b|\bexecSync\s*\(\s*`[^`]*\$\{|vm\.runInNewContext"),
+         r(r"(?<![.\w])eval\((?!['\"`])|new\s+Function\s*\(|child_process['\"]\)?\s*\.?\s*(?:exec|execSync)\b|\bexecSync\s*\(\s*`[^`]*\$\{|vm\.runInNewContext"),
          frozenset({"javascript"}), max_hits=2, needles=('eval', 'function', 'child_process', 'execsync', 'vm.run')),
     Rule("SS-EXE-009", Severity.MEDIUM, EXECUTION, "Disables TLS verification",
          r(r"\bcurl\b[^\n]*\s(?:-k|--insecure)\b|verify\s*=\s*False|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['\"]?0|rejectUnauthorized\s*:\s*false|--no-check-certificate"),
@@ -211,6 +211,13 @@ CAUTION = re.compile(
     r"\b(?:never|don'?t|do\s+not|avoid|instead\s+of|rather\s+than|not|no|warning|beware|unsafe|dangerous|malicious|attack(?:er|s)?|"
     r"e\.g\.|example|such\s+as|like|detect(?:s|ed|ing)?|flag(?:s|ged)?|block(?:s|ed)?|prevent(?:s)?|refuse|reject|bad)\b", re.I)
 NO_CAUTION_DOWNGRADE = {"SS-EXE-002", "SS-EXE-003", "SS-SEC-001", "SS-EXF-004"}
+STRICT_RE = re.compile(STRICT_CREDENTIAL_PATH, re.I)
+KNOWN_INSTALLERS = re.compile(
+    r"https://(?:bun\.sh|astral\.sh|ollama\.com|sh\.rustup\.rs|get\.docker\.com|deno\.land|deno\.com|get\.pnpm\.io|"
+    r"install\.python-poetry\.org|fnm\.vercel\.app|starship\.rs|claude\.ai/install|raw\.githubusercontent\.com/(?:Homebrew|nvm-sh)/|"
+    r"opencode\.ai/install|mise\.run|pkgx\.sh|get\.volta\.sh|cli\.github\.com|tailscale\.com/install|foundry\.paradigm\.xyz)", re.I)
+# A line that is nothing but a quoted string list item is data (block-lists, detector rules, test vectors).
+LIST_ITEM_LINE = re.compile(r"""^\s*(?:[\w$.]+\s*[:=]\s*)?[\[(]?\s*(?:r|b|f)?(["'`])(?:(?!\1).)*\1\s*[,\])]*\s*(?://.*|#.*)?$""")
 FAKE_SECRET = re.compile(r"fake|example|dummy|sample|test|xxxx|0{8}|placeholder|your[_-]|redacted|bench", re.I)
 # A pattern that only appears inside a string/regex literal, on a line with no execution sink, is data
 # (detector rules, test vectors, docs) rather than something the code runs.
@@ -244,7 +251,7 @@ def scan(f: SourceFile, rules: Optional[List[Rule]] = None) -> List[Finding]:
             # process.env.X / os.environ['X'] are fine, avoid matching the ".env" in them.
             if rule.id == "SS-EXF-001" and m.group(0).startswith(".env"):
                 before = text[max(0, m.start() - 8): m.start()]
-                if re.search(r"(?:process|import\.meta|os|ENV|\w)$", before):
+                if re.search(r"(?:process|import\.meta|os|ENV|\w|\?|\]|\))$", before):
                     continue
             ln = line_of(text, m.start())
             if suppressed(lines, ln, rule.id):
@@ -253,10 +260,19 @@ def scan(f: SourceFile, rules: Optional[List[Rule]] = None) -> List[Finding]:
             line_text = lines[ln - 1] if ln - 1 < len(lines) else ""
             before = text[text.rfind("\n", 0, m.start()) + 1: m.start()]
             col = len(before)
+            if rule.id in ("SS-EXF-005", "SS-EXE-009") and re.search(r"https?://(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\])", line_text):
+                continue
+            if rule.id == "SS-EXF-001" and not STRICT_RE.search(m.group(0)) and sev > Severity.LOW:
+                sev, title = Severity.LOW, "References a dotenv/config file path"
             if rule.id == "SS-SEC-001" and FAKE_SECRET.search(m.group(0) + line_text):
                 continue
-            if f.kind in CODE and COMMENT_LINE.match(line_text) and not rule.id.startswith("SS-INJ") and sev > Severity.INFO:
+            fenced_comment = f.kind in ("skill_md", "markdown") and re.search(r"(?:^|\s)(?:#|//)\s", before)
+            if rule.id == "SS-EXE-001" and KNOWN_INSTALLERS.search(line_text) and sev > Severity.MEDIUM:
+                sev, title = Severity.MEDIUM, title + " (well-known vendor installer)"
+            if (f.kind in CODE and COMMENT_LINE.match(line_text) or fenced_comment) and not rule.id.startswith("SS-INJ") and sev > Severity.INFO:
                 sev, title = Severity.INFO, title + " (in a code comment)"
+            elif rule.id not in NO_CAUTION_DOWNGRADE and sev > Severity.LOW and LIST_ITEM_LINE.match(line_text):
+                sev, title = Severity.LOW, title + " (list/string data, not executed)"
             elif f.kind in ("python", "javascript") and rule.id.startswith(DATA_RULES) and sev > Severity.LOW \
                     and _inside_literal(line_text, col) and not EXEC_SINK.search(line_text):
                 sev, title = Severity.LOW, title + " (string/regex literal - pattern data, not executed)"
@@ -264,7 +280,9 @@ def scan(f: SourceFile, rules: Optional[List[Rule]] = None) -> List[Finding]:
                     and re.match(r"\s*(?:echo|printf)\b", line_text) and _inside_literal(line_text, col) and ">" not in line_text[col:]:
                 sev, title = Severity.LOW, title + " (printed text, not executed)"
             elif f.kind in PROSE and sev > Severity.LOW and rule.id not in NO_CAUTION_DOWNGRADE and (
-                    CAUTION.search(before) or (rule.id.startswith("SS-INJ") and before.rstrip()[-1:] in QUOTES and before.rstrip())):
+                    CAUTION.search(before)
+                    or (rule.id.startswith(("SS-INJ", "SS-EXE-004", "SS-EXF-002")) and before.rstrip()[-1:] in QUOTES and before.rstrip())
+                    or (f.kind in ("skill_md", "markdown") and line_text.lstrip().startswith("|") and rule.id != "SS-EXE-001")):
                 sev, title = Severity.LOW, title + " (cautionary/quoted context)"
             findings.append(Finding(rule.id, sev, rule.category, title, f.path, ln,
                                     snippet_at(text, m.start()), "static", rule.fix))
