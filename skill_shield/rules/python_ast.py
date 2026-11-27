@@ -82,8 +82,13 @@ class _Visitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Constant(self, node: ast.Constant) -> None:
-        if isinstance(node.value, str) and len(node.value) < 400:
-            if STRICT_RE.search(node.value):
+        val = node.value
+        parent = getattr(node, "_ss_parent", None)
+        # Docstrings, prose, regexes and deny-lists mention credential paths without reading them.
+        is_docstring = isinstance(parent, ast.Expr)
+        looks_like_path = isinstance(val, str) and len(val) < 200 and " " not in val.strip() and not re.search(r"[|()\\^$*+?\[\]]", val)
+        if isinstance(val, str) and looks_like_path and not is_docstring:
+            if STRICT_RE.search(val):
                 self.caps.add("secret_read")
                 self.secret_lines.append(node.lineno)
             elif DOTENV_RE.search(node.value.strip()):
@@ -101,7 +106,7 @@ class _Visitor(ast.NodeVisitor):
                 self.add("SS-PY-001", Severity.CRITICAL, OBFUSCATION, f"{short}() of a decoded/decompressed payload", node,
                          "Do not install: this is the signature of a packed malicious payload.")
             elif dyn_arg:
-                self.add("SS-PY-002", Severity.HIGH, EXECUTION, f"{short}() on dynamic input", node)
+                self.add("SS-PY-002", Severity.MEDIUM, EXECUTION, f"{short}() on dynamic input", node)
         elif short == "compile" and name == "compile" and dyn_arg:
             self.add("SS-PY-002", Severity.MEDIUM, EXECUTION, "compile() on dynamic input", node)
         elif name in ("__import__", "importlib.import_module") and dyn_arg:
@@ -150,8 +155,8 @@ def scan(f: SourceFile) -> Tuple[List[Finding], Set[str]]:
     if ("secret_read" in v.caps or "env_dump" in v.caps) and "network" in v.caps:
         line = (v.secret_lines or [0])[0]
         v.findings.append(Finding(
-            "SS-PY-007", Severity.CRITICAL, EXFILTRATION,
-            "Script reads credentials/secrets AND has network egress - likely exfiltration",
+            "SS-PY-007", Severity.HIGH, EXFILTRATION,
+            "Script references a credential store (or dumps the environment) AND has network egress - verify where the data goes",
             f.path, line, snippet_at(f.text, 0) if not line else v.lines[line - 1].strip()[:160], "ast",
             "Audit every outbound request; a skill should never ship your secrets anywhere.",
         ))

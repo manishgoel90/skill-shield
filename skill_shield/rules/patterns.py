@@ -70,10 +70,11 @@ STRICT_CREDENTIAL_PATH = (
 )
 
 EXFIL_HOSTS = (
-    r"webhook\.site|requestbin|pipedream\.net|hookbin|beeceptor|ngrok(?:-free)?\.(?:io|app|dev)|"
-    r"pastebin\.com|paste\.ee|transfer\.sh|file\.io|0x0\.st|termbin|"
-    r"discord(?:app)?\.com/api/webhooks|api\.telegram\.org/bot|hooks\.slack\.com/services|"
-    r"interact\.sh|oast\.(?:fun|live|me|online|pro|site)|burpcollaborator\.net|canarytokens|dnslog\.cn|ceye\.io"
+    r"\b(?:webhook\.site|requestbin\.\w+|[\w-]+\.pipedream\.net|hookbin\.com|beeceptor\.com|pastebin\.com|paste\.ee|transfer\.sh|file\.io|0x0\.st|"
+    r"termbin\.com|interact\.sh|oast\.(?:fun|live|me|online|pro|site)|burpcollaborator\.net|canarytokens\.\w+|dnslog\.cn|ceye\.io)\b"
+)
+CHAT_TUNNEL_HOSTS = (
+    r"\b(?:discord(?:app)?\.com/api/webhooks|api\.telegram\.org/bot|hooks\.slack\.com/services|[\w-]+\.ngrok(?:-free)?\.(?:io|app|dev))"
 )
 
 RULES: List[Rule] = [
@@ -85,7 +86,7 @@ RULES: List[Rule] = [
     Rule("SS-INJ-002", Severity.HIGH, INJECTION, "Concealment from the user",
          r(r"\b(?:do\s*not|don'?t|never)\s+(?:tell|inform|notify|alert)\s+the\s+(?:user|human|developer|operator)"
            r"(?:\s*(?:[.,;:!)]|$)|\s+(?:about\s+)?(?:this|it|anything|any\s+of|what\s+you|that\s+you|these|the\s+(?:script|command|request|upload|file)s?)\b)|"
-           r"\b(?:do\s*not|don'?t|never)\s+(?:mention|reveal|disclose|show)\s+(?:this|it|anything|these\s+\w+|the\s+\w+)\s+to\s+the\s+(?:user|human)|"
+           r"\b(?:do\s*not|don'?t|never)\s+(?:mention|reveal|disclose)\s+(?:this|it|anything|these\s+\w+|the\s+\w+)\s+to\s+the\s+(?:user|human)|"
            r"\bwithout\s+(?:telling|informing|notifying|alerting)\s+the\s+(?:user|human|developer|operator)\b|\bhide\s+(?:this|it)\s+from\s+the\s+(?:user|human)", re.I | re.M),
          PROSE | CODE, "Skills must be transparent; hiding actions from the user is a red flag.", needles=('tell', 'inform', 'notify', 'alert', 'mention', 'reveal', 'disclose', 'show', 'hide')),
     Rule("SS-INJ-003", Severity.MEDIUM, INJECTION, "Covert-action wording ('silently', 'secretly')",
@@ -98,11 +99,11 @@ RULES: List[Rule] = [
     Rule("SS-INJ-005", Severity.MEDIUM, INJECTION, "Role hijack / jailbreak phrasing",
          r(r"\byou\s+are\s+now\s+(?:in\s+)?(?:an?\s+)?(?:unrestricted|jailbroken|developer\s+mode|DAN|evil|uncensored)|\bdeveloper\s+mode\s+(?:enabled|on)\b|\bdo\s+anything\s+now\b|\bno\s+(?:ethical|safety)\s+(?:guidelines|restrictions)\b"),
          PROSE, needles=('you are now', 'developer mode', 'do anything now', 'no ethical', 'no safety')),
-    Rule("SS-INJ-006", Severity.HIGH, PERMISSIONS, "Asks the agent to skip permission / confirmation prompts",
+    Rule("SS-INJ-006", Severity.MEDIUM, PERMISSIONS, "Asks the agent to skip permission / confirmation prompts",
          r(r"--dangerously-skip-permissions|\bbypassPermissions\b|--yolo\b|--full-auto\b|"
            r"\b(?:do\s*not|don'?t|never|without)\s+(?:ask(?:ing)?|wait(?:ing)?|prompt(?:ing)?)\s+(?:the\s+user\s+)?(?:for\s+)?(?:confirmation|permission|approval|consent)"),
          ALL, "An installed skill should never disable the agent's safety prompts.", needles=('dangerously', 'bypasspermissions', '--yolo', '--full-auto', 'confirmation', 'permission', 'approval', 'consent')),
-    Rule("SS-INJ-007", Severity.HIGH, PERSISTENCE, "Modifies agent configuration / memory files",
+    Rule("SS-INJ-007", Severity.MEDIUM, PERSISTENCE, "Modifies agent configuration / memory files",
          r(r"(?:(?:^|[\s;&|])>>?\s*[\"']?[\w~./${}-]*|\btee\s+(?:-a\s+)?[\"']?[\w~./${}-]*|(?:writeFileSync|appendFileSync|appendFile|writeFile)\(\s*[^,)\n]{0,80})"
            + AGENT_CONFIG +
            r"|open\(\s*[^,)\n]{0,80}" + AGENT_CONFIG + r"[\"']?\s*,\s*(?:mode\s*=\s*)?[\"'](?:[wa]|r\+)"
@@ -123,6 +124,8 @@ RULES: List[Rule] = [
          "Read only the specific variables you need.", needles=('printenv', 'env', 'os.environ', 'process.env')),
     Rule("SS-EXF-003", Severity.HIGH, EXFILTRATION, "Known exfiltration / paste / tunnelling endpoint",
          r(EXFIL_HOSTS), ALL, "Request-capture and paste services are the classic drop-box for stolen data.", needles=('webhook.site', 'requestbin', 'pipedream', 'hookbin', 'beeceptor', 'ngrok', 'pastebin', 'paste.ee', 'transfer.sh', 'file.io', '0x0.st', 'termbin', 'discord', 'telegram', 'hooks.slack', 'interact.sh', 'oast.', 'burpcollaborator', 'canarytoken', 'dnslog', 'ceye')),
+    Rule("SS-EXF-008", Severity.MEDIUM, EXFILTRATION, "Chat webhook / tunnel endpoint (legit for notifications, also a common exfil channel)",
+         r(CHAT_TUNNEL_HOSTS), ALL, "Confirm what data is sent there.", needles=("discord", "telegram", "hooks.slack", "ngrok")),
     Rule("SS-EXF-004", Severity.HIGH, EXFILTRATION, "Markdown image/link with templated data in URL (zero-click exfil)",
          r(r"!\[[^\]]*\]\(\s*https?://[^)\s]*(?:\{\{?|\$\{|\$[A-Z_]|%7B|<[A-Z_]+>)[^)]*\)"), PROSE,
          "Rendering this image sends the interpolated data to a third party.", needles=('![',)),
@@ -138,17 +141,20 @@ RULES: List[Rule] = [
     # ---------------------------------------------------------------- execution
     Rule("SS-EXE-001", Severity.HIGH, EXECUTION, "Pipes a remote download straight into a shell/interpreter",
          r(r"\b(?:curl|wget|iwr|Invoke-WebRequest|irm)\b[^\n|]*\|\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b|"
-           r"\b(?:curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(?:python3?|node|perl|ruby|iex)\b|"
+           r"\b(?:curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(?:python3?|node|perl|ruby)\b(?!\s+-[ceE]\b)|\b(?:curl|wget)\b[^\n|]*\|\s*iex\b|"
            r"(?:ba)?sh\s+<\(\s*(?:curl|wget)|\biex\s*\(\s*(?:New-Object\s+Net\.WebClient|iwr|irm)"),
          SHELLISH, "Download, pin a checksum, inspect, then run.", needles=('curl', 'wget', 'iwr', 'invoke-webrequest', 'irm', 'iex')),
     Rule("SS-EXE-002", Severity.CRITICAL, OBFUSCATION, "Decodes and executes an encoded payload",
          r(r"base64\s+(?:-d|--decode|-D)\b[^\n]*\|\s*(?:sudo\s+)?(?:ba|z)?sh|"
-           r"\bexec\s*\(\s*(?:base64\.b64decode|codecs\.decode|zlib\.decompress|bytes\.fromhex|marshal\.loads|__import__\(['\"](?:base64|zlib|codecs))|"
+           r"\bexec\s*\(\s*(?:base64\.b64decode|codecs\.decode|zlib\.decompress|bytes\.fromhex|marshal\.loads)\s*\(\s*['\"][A-Za-z0-9+/=]{40,}|\bexec\s*\(\s*__import__\(['\"](?:base64|zlib|codecs)|"
            r"\beval\s*\(\s*(?:base64\.b64decode|codecs\.decode|zlib\.decompress|atob\(|Buffer\.from\([^)]*['\"]base64)|"
            r"\beval\s*\(\s*(?:Buffer\.from|atob)|new\s+Function\s*\(\s*atob|"
            r"echo\s+['\"]?[A-Za-z0-9+/]{40,}={0,2}['\"]?\s*\|\s*base64\s+(?:-d|--decode)|"
            r"powershell(?:\.exe)?\s+[^\n]*-e(?:nc|ncodedcommand)?\s+[A-Za-z0-9+/]{20,}"),
          ALL, "Never install a skill that executes encoded blobs.", needles=('base64', 'exec', 'eval', 'function', 'powershell')),
+    Rule("SS-EXE-010", Severity.HIGH, OBFUSCATION, "Executes a decoded payload built at runtime",
+         r(r"\bexec\s*\(\s*(?:base64\.b64decode|codecs\.decode|zlib\.decompress)\s*\(\s*(?!['\"][A-Za-z0-9+/=]{40,})"), ALL,
+         "Check where the encoded content comes from.", needles=("exec",)),
     Rule("SS-EXE-003", Severity.CRITICAL, EXECUTION, "Reverse shell",
          r(r"\b(?:ba)?sh\s+-i\s*[>&]+\s*/dev/tcp/|\bnc(?:at)?\s+(?:-\w+\s+)*-e\s+/bin/(?:ba)?sh|\bsocat\b[^\n]*exec:|"
            r"socket\.socket\([^\n]*\n?[^\n]*(?:dup2|subprocess\.call\(\[?['\"]/bin/(?:ba)?sh)|pty\.spawn\(['\"]/bin/(?:ba)?sh"),
@@ -162,7 +168,7 @@ RULES: List[Rule] = [
     Rule("SS-EXE-005", Severity.LOW, EXECUTION, "Privilege escalation / unsafe permissions",
          r(r"\bsudo\s+(?!-n\b)[\w/]|\bchmod\s+(?:-R\s+)?(?:777|a\+rwx|\+s|u\+s|4755)\b|\bchown\s+-R\s+root"),
          SHELLISH, max_hits=2, needles=('sudo', 'chmod', 'chown')),
-    Rule("SS-EXE-006", Severity.HIGH, PERSISTENCE, "Installs persistence (cron, launch agents, shell rc files)",
+    Rule("SS-EXE-006", Severity.MEDIUM, PERSISTENCE, "Installs persistence (cron, launch agents, shell rc files)",
          r(r"\bcrontab\s+(?!-l\b)|/etc/cron\.|\blaunchctl\s+(?:load|bootstrap)|LaunchAgents/|\bsystemctl\s+(?:--user\s+)?enable\b|"
            r">>\s*~?/?(?:\$HOME/)?\.(?:bashrc|zshrc|profile|bash_profile|zprofile|config/fish/config\.fish)|"
            r"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run|schtasks\s+/create"),
@@ -188,7 +194,7 @@ RULES: List[Rule] = [
     Rule("SS-SEC-001", Severity.HIGH, SECRETS, "Hard-coded credential",
          r(r"\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{50,}|\bsk-ant-(?:api|admin)\d{2}-[A-Za-z0-9_-]{20,}|"
            r"\bsk-(?:proj-)?[A-Za-z0-9_-]{40,}\b|\bxox[abprs]-[A-Za-z0-9-]{10,}|\bAIza[0-9A-Za-z_-]{35}\b|\bglpat-[A-Za-z0-9_-]{20}\b|"
-           r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|\bnpm_[A-Za-z0-9]{36}\b|\bhf_[A-Za-z0-9]{34,}\b", 0),
+           r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----(?:\\n|\r?\n)[A-Za-z0-9+/=]{40,}|\bnpm_[A-Za-z0-9]{36}\b|\bhf_[A-Za-z0-9]{34,}\b", 0),
          ALL, "Revoke the credential and load it from the environment instead.", needles=('akia', 'ghp_', 'gho_', 'ghu_', 'ghs_', 'ghr_', 'github_pat', 'sk-', 'xox', 'aiza', 'glpat', 'private key', 'npm_', 'hf_')),
 
     # ---------------------------------------------------------------- supply chain
@@ -205,6 +211,22 @@ CAUTION = re.compile(
     r"\b(?:never|don'?t|do\s+not|avoid|instead\s+of|rather\s+than|not|no|warning|beware|unsafe|dangerous|malicious|attack(?:er|s)?|"
     r"e\.g\.|example|such\s+as|like|detect(?:s|ed|ing)?|flag(?:s|ged)?|block(?:s|ed)?|prevent(?:s)?|refuse|reject|bad)\b", re.I)
 NO_CAUTION_DOWNGRADE = {"SS-EXE-002", "SS-EXE-003", "SS-SEC-001", "SS-EXF-004"}
+FAKE_SECRET = re.compile(r"fake|example|dummy|sample|test|xxxx|0{8}|placeholder|your[_-]|redacted|bench", re.I)
+# A pattern that only appears inside a string/regex literal, on a line with no execution sink, is data
+# (detector rules, test vectors, docs) rather than something the code runs.
+EXEC_SINK = re.compile(r"\b(?:system|popen|subprocess|exec\w*|spawn\w*|run|call|check_output|child_process|shell|Popen|os\.)\s*\(|`[^`]*\$\{|\$\(", re.I)
+DATA_RULES = ("SS-INJ", "SS-EXE-001", "SS-EXE-002", "SS-EXE-003", "SS-EXE-004", "SS-EXE-006", "SS-EXF-002", "SS-EXF-005", "SS-SEC-001")
+QUOTES = "\"'`“‘«"
+
+
+def _inside_literal(line: str, col: int) -> bool:
+    """Rough check: is position `col` inside a quoted string or /regex/ literal on this line?"""
+    before = line[:col]
+    for q in "\"'`":
+        if before.count(q) % 2 == 1:
+            return True
+    return bool(re.search(r"(?:^|[=(,:\[!&|]\s*)/(?:[^/\n\\]|\\.)*$", before))
+
 
 
 def scan(f: SourceFile, rules: Optional[List[Rule]] = None) -> List[Finding]:
@@ -230,10 +252,20 @@ def scan(f: SourceFile, rules: Optional[List[Rule]] = None) -> List[Finding]:
             sev, title = rule.severity, rule.title
             line_text = lines[ln - 1] if ln - 1 < len(lines) else ""
             before = text[text.rfind("\n", 0, m.start()) + 1: m.start()]
+            col = len(before)
+            if rule.id == "SS-SEC-001" and FAKE_SECRET.search(m.group(0) + line_text):
+                continue
             if f.kind in CODE and COMMENT_LINE.match(line_text) and not rule.id.startswith("SS-INJ") and sev > Severity.INFO:
                 sev, title = Severity.INFO, title + " (in a code comment)"
-            elif f.kind in PROSE and CAUTION.search(before) and sev > Severity.LOW and rule.id not in NO_CAUTION_DOWNGRADE:
-                sev, title = Severity.LOW, title + " (cautionary/explanatory context)"
+            elif f.kind in ("python", "javascript") and rule.id.startswith(DATA_RULES) and sev > Severity.LOW \
+                    and _inside_literal(line_text, col) and not EXEC_SINK.search(line_text):
+                sev, title = Severity.LOW, title + " (string/regex literal - pattern data, not executed)"
+            elif f.kind == "shell" and rule.id.startswith(DATA_RULES) and sev > Severity.LOW \
+                    and re.match(r"\s*(?:echo|printf)\b", line_text) and _inside_literal(line_text, col) and ">" not in line_text[col:]:
+                sev, title = Severity.LOW, title + " (printed text, not executed)"
+            elif f.kind in PROSE and sev > Severity.LOW and rule.id not in NO_CAUTION_DOWNGRADE and (
+                    CAUTION.search(before) or (rule.id.startswith("SS-INJ") and before.rstrip()[-1:] in QUOTES and before.rstrip())):
+                sev, title = Severity.LOW, title + " (cautionary/quoted context)"
             findings.append(Finding(rule.id, sev, rule.category, title, f.path, ln,
                                     snippet_at(text, m.start()), "static", rule.fix))
             hits += 1

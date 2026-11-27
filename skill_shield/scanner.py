@@ -13,6 +13,10 @@ from .rules import mcp, patterns, python_ast, unicode
 CODE_KINDS = {"python", "shell", "javascript"}
 NETWORK_RE = re.compile(r"\b(?:curl|wget|Invoke-WebRequest|nc|ncat|scp|rsync|ftp)\s|\bfetch\s*\(|\baxios\b|\bhttps?\.request\(|XMLHttpRequest|WebSocket\(")
 SENSITIVE_RE = re.compile(patterns.STRICT_CREDENTIAL_PATH, re.I)
+TEST_PATH = re.compile(
+    r"(?:^|/)(?:tests?|__tests__|spec|specs|fixtures?|testdata|test-data|corpus|benchmarks?|e2e)/|(?:^|/)test_[^/]*\.py$|_test\.py$|"
+    r"\.(?:test|spec)\.[cm]?[jt]sx?$|(?:^|/)conftest\.py$"
+)
 PROSE_DOWNGRADE = {"SS-EXF-001", "SS-EXF-005", "SS-EXE-005", "SS-SUP-001", "SS-EXE-009"}
 
 
@@ -58,10 +62,13 @@ def scan_files(files: List[SourceFile], ignore: Optional[Set[str]] = None) -> Li
             findings += mcp.scan(f)
 
     already = any(fd.rule_id == "SS-PY-007" for fd in findings)
+    secret_src = [p for p in secret_src if not TEST_PATH.search(p)]
+    net_src = [p for p in net_src if not TEST_PATH.search(p)]
     same_file = sorted(set(secret_src) & set(net_src))
     if same_file and not already:
+        md_only = all(p.endswith(".md") for p in same_file)
         findings.append(Finding(
-            "SS-COR-001", Severity.HIGH, EXFILTRATION,
+            "SS-COR-001", Severity.MEDIUM if md_only else Severity.HIGH, EXFILTRATION,
             "Exfiltration chain: the same file touches credential stores and makes network calls",
             same_file[0], 0, f"files: {', '.join(same_file[:3])}", "correlation",
             "Verify no secret material can reach the outbound requests.",
@@ -73,6 +80,11 @@ def scan_files(files: List[SourceFile], ignore: Optional[Set[str]] = None) -> Li
             secret_src[0], 0, f"secrets: {', '.join(sorted(set(secret_src))[:3])} | network: {', '.join(sorted(set(net_src))[:3])}",
             "correlation", "Check whether data can flow from the first file to the second.",
         ))
+    # Test suites and attack corpora (common in security tooling) contain attack strings on purpose.
+    for fd in findings:
+        if fd.file and TEST_PATH.search(fd.file) and fd.severity > Severity.INFO and fd.source != "correlation":
+            fd.severity = Severity.INFO
+            fd.message += " (test/fixture file)"
     uniq = {}
     for fd in findings:
         if fd.rule_id not in ignore:

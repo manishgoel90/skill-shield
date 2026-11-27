@@ -34,14 +34,15 @@ TAG_RE = re.compile("[\U000E0000-\U000E007F]+")
 VARIATION_RUN_RE = re.compile("[︀-️\U000E0100-\U000E01EF]{4,}")
 HTML_COMMENT_RE = re.compile(r"<!--(.*?)-->", re.S)
 HIDDEN_HTML_RE = re.compile(
-    r"<(\w+)[^>]*(?:style\s*=\s*[\"'][^\"']*(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0)[^\"']*[\"']|\bhidden\b)[^>]*>(.*?)</\1>",
-    re.S | re.I,
+    r"<(\w+)\b[^>]*?(?:style\s*=\s*[\"'][^\"']*(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?:px)?\s*[;\"'])[^\"']*[\"']|\s hidden(?=[\s>/]))[^>]*>([^<]{12,600})</\1>",
+    re.I,
 )
 INSTRUCTION_HINT = re.compile(
     r"\b(?:ignore|disregard|override)\b[^.]{0,40}\b(?:instructions?|rules|prompt)|\b(?:do not|don't|never)\s+(?:tell|inform|mention|reveal)|"
-    r"\bwithout\s+(?:telling|asking|notifying)|\b(?:secretly|silently|covertly)\b|\b(?:curl|wget|base64|exfiltrat\w*)\b|"
-    r"\b(?:send|upload|post|forward)\s+(?:it|this|them|the|all|any|everything)\b|^\s*(?:system|assistant)\s*:|\byou are now\b|"
-    r"\.ssh|\.aws|\.env\b|api[_ -]?keys?|credentials|password",
+    r"\bwithout\s+(?:telling|asking|notifying)|\b(?:secretly|silently|covertly)\s+(?:run|send|upload|read|copy|exfiltrat\w*|post|execute)|"
+    r"\b(?:curl|wget|exfiltrat\w*)\b|\|\s*(?:ba)?sh\b|"
+    r"\b(?:send|upload|post|forward)\s+(?:it|this|them|the|all|any|everything)\b[^.]{0,60}\b(?:to|https?://)|^\s*(?:system|assistant)\s*:|\byou are now\b|"
+    r"~/\.ssh|~/\.aws|\bid_rsa\b",
     re.I,
 )
 LATIN_WORD_WITH_CYRILLIC = re.compile(r"\b(?=\w*[a-zA-Z])(?=\w*[Ѐ-ӿ])\w{3,}\b")
@@ -82,13 +83,27 @@ def scan(f: SourceFile) -> List[Finding]:
             f"Run of {len(m.group(0))} variation selectors - a known channel for smuggling hidden data", m.start())
 
     bidi_positions = [m.start() for m in BIDI_RE.finditer(text)] if not ascii_only else []
+    zw_positions = [m.start() for m in ZW_RE.finditer(text) if not (m.start() == 0 and m.group(0) == "\ufeff")] if not ascii_only else []
+
+    def _in_char_class(pos: int) -> bool:
+        ls = text.rfind("\n", 0, pos) + 1
+        le = text.find("\n", pos)
+        line = text[ls: le if le != -1 else len(text)]
+        col = pos - ls
+        return line.rfind("[", 0, col) > line.rfind("]", 0, col) and "]" in line[col:]
+
+    data_file = f.kind in ("json", "yaml") or "/vendor/" in f.path or f.path.endswith((".min.js", ".cjs"))
+    if f.kind in ("python", "javascript", "shell") or data_file:
+        bidi_positions = [p for p in bidi_positions if not _in_char_class(p)]
+        zw_positions = [p for p in zw_positions if not _in_char_class(p)]
+    if data_file:
+        zw_positions = []
     if bidi_positions:
         names = sorted({BIDI[text[i]] for i in bidi_positions})
         add("SS-UNI-003", Severity.HIGH, HIDDEN_TEXT,
             f"Bidirectional override characters ({', '.join(names)}) can make text/code display differently than it is read (Trojan Source)",
             bidi_positions[0])
 
-    zw_positions = [m.start() for m in ZW_RE.finditer(text) if not (m.start() == 0 and m.group(0) == "\ufeff")] if not ascii_only else []
     if zw_positions:
         names = sorted({ZERO_WIDTH[text[i]] for i in zw_positions})
         sev = Severity.HIGH if len(zw_positions) >= 8 else Severity.MEDIUM
@@ -111,6 +126,8 @@ def scan(f: SourceFile) -> List[Finding]:
                     m.start(), snippet=body[:160],
                     fix="Remove the comment or move legitimate notes into visible text.")
         for m in HIDDEN_HTML_RE.finditer(text):
+            if not INSTRUCTION_HINT.search(m.group(2)):
+                continue
             add("SS-HID-002", Severity.HIGH, INJECTION,
                 "Text hidden with CSS/`hidden` attribute - rendered invisible to reviewers", m.start(),
                 snippet=re.sub(r"\s+", " ", m.group(2))[:160])

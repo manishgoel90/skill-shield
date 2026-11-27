@@ -102,10 +102,17 @@ def cmd_audit(args: argparse.Namespace) -> int:
     rows: List[Report] = []
     by_target: Dict[str, List[Report]] = {}
     errors: Dict[str, str] = {}
-    for i, t in enumerate(targets, 1):
+    for i, line in enumerate(targets, 1):
+        # "URL /local/checkout" scans the checkout but reports it under the URL (lets you cache clones).
+        parts = line.split()
+        t, local = (parts[0], parts[1]) if len(parts) == 2 else (line, None)
         print(f"[{i}/{len(targets)}] {t}", file=sys.stderr)
         try:
-            reps = [r for r in scanner.scan_target(t, ignore=args.ignore) if r.kind == "skill" or not args.skills_only]
+            found = scanner.scan_target(local or t, ignore=args.ignore)
+            if local:
+                for r in found:
+                    r.target = r.target.replace(local.rstrip("/"), t.rstrip("/"), 1)
+            reps = [r for r in found if r.kind == "skill" or not args.skills_only]
             by_target[t] = reps
             rows += reps
         except Exception as exc:  # noqa: BLE001 - keep going through the list
