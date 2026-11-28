@@ -1,0 +1,34 @@
+name: "Add my company to ADOPTERS"
+description: "Tell us you use skill-shield and we'll list you in ADOPTERS.md."
+title: "Adopter: "
+labels: ["adopter"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for using skill-shield! Fill this in and we'll add you to [ADOPTERS.md](https://github.com/manishgoel90/skill-shield/blob/main/ADOPTERS.md)."
+  - type: input
+    id: org
+    attributes:
+      label: "Organisation name"
+      description: "How it should appear on the list."
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: "Website"
+      placeholder: "https://example.com"
+  - type: textarea
+    id: usage
+    attributes:
+      label: "How do you use skill-shield?"
+      description: "One or two sentences, e.g. 'We scan every skill in CI before it reaches developers.'"
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: "Permission"
+      options:
+        - label: "I'm allowed to list this organisation publicly."
+          required: true

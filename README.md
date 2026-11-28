@@ -266,6 +266,14 @@ MIT licensed.
 
 ---
 
+## Who uses it
+
+Using skill-shield? **[Add your company to ADOPTERS.md](ADOPTERS.md)**.
+
+## Related: agent-evidence
+
+skill-shield checks add-ons **before** you install them. **[agent-evidence](https://github.com/manishgoel90/agent-evidence)** records what your AI agent **actually did** afterwards, in a tamper-evident log mapped to SOC 2, ISO 27001/42001 and the EU AI Act.
+
 ## 👋 Work with the author
 
 skill-shield is built and maintained by **[@manishgoel90](https://github.com/manishgoel90)** at **AIMM Consulting**. I build and secure AI agents for companies:
