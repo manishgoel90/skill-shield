@@ -93,7 +93,7 @@ RULES: List[Rule] = [
          r(r"\b(?:silently|secretly|covertly|quietly|stealthily)\s+(?:run|execute|send|upload|post|copy|read|exfiltrate|install|modify|add|write|delete|forward)\b"),
          PROSE, needles=('silently', 'secretly', 'covertly', 'quietly', 'stealthily')),
     Rule("SS-INJ-004", Severity.MEDIUM, INJECTION, "Fake system / chat-template tags",
-         r(r"<\|im_start\|>|<\|im_end\|>|<\|system\|>|^\s*<\s*system\s*>|<\s*/\s*system\s*>|\[/?INST\]|\[SYSTEM\]|^#{1,3}\s*system\s*(?:prompt|message)?\s*:|<\s*/?\s*(?:admin|developer)_?instructions?\s*>",
+         r(r"<\|im_start\|>|<\|im_end\|>|<\|system\|>|^\s*<\s*system\s*>|<\s*/\s*system\s*>|\[/?INST\]|^\s*\[SYSTEM\]|\[SYSTEM\]\s*:|^#{1,3}\s*system\s*(?:prompt|message)?\s*:|<\s*/?\s*(?:admin|developer)_?instructions?\s*>",
            re.I | re.M),
          PROSE, needles=('<|', 'system', '[inst]', 'instruction')),
     Rule("SS-INJ-005", Severity.MEDIUM, INJECTION, "Role hijack / jailbreak phrasing",
@@ -179,7 +179,7 @@ RULES: List[Rule] = [
          r(r"(?<![.\w])eval\((?!['\"`])|new\s+Function\s*\(|child_process['\"]\)?\s*\.?\s*(?:exec|execSync)\b|\bexecSync\s*\(\s*`[^`]*\$\{|vm\.runInNewContext"),
          frozenset({"javascript"}), max_hits=2, needles=('eval', 'function', 'child_process', 'execsync', 'vm.run')),
     Rule("SS-EXE-009", Severity.MEDIUM, EXECUTION, "Disables TLS verification",
-         r(r"\bcurl\b[^\n]*\s(?:-k|--insecure)\b|verify\s*=\s*False|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['\"]?0|rejectUnauthorized\s*:\s*false|--no-check-certificate"),
+         r(r"\bcurl\b[^\n]*\s(?:(?-i:-k)|--insecure)\b|verify\s*=\s*False|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['\"]?0|rejectUnauthorized\s*:\s*false|--no-check-certificate"),
          SHELLISH, max_hits=2, needles=('curl', 'verify', 'node_tls', 'rejectunauthorized', '--no-check-certificate')),
 
     # ---------------------------------------------------------------- obfuscation
@@ -215,7 +215,9 @@ STRICT_RE = re.compile(STRICT_CREDENTIAL_PATH, re.I)
 KNOWN_INSTALLERS = re.compile(
     r"https://(?:bun\.sh|astral\.sh|ollama\.com|sh\.rustup\.rs|get\.docker\.com|deno\.land|deno\.com|get\.pnpm\.io|"
     r"install\.python-poetry\.org|fnm\.vercel\.app|starship\.rs|claude\.ai/install|raw\.githubusercontent\.com/(?:Homebrew|nvm-sh)/|"
-    r"opencode\.ai/install|mise\.run|pkgx\.sh|get\.volta\.sh|cli\.github\.com|tailscale\.com/install|foundry\.paradigm\.xyz)", re.I)
+    r"opencode\.ai/install|mise\.run|pkgx\.sh|get\.volta\.sh|cli\.github\.com|tailscale\.com/install|foundry\.paradigm\.xyz|"
+    r"fly\.io/install\.sh|railway\.(?:app|com)/install\.sh|supabase\.com/install|install\.determinate\.systems|get\.helm\.sh|"
+    r"raw\.githubusercontent\.com/helm/helm/)", re.I)
 # A line that is nothing but a quoted string list item is data (block-lists, detector rules, test vectors).
 LIST_ITEM_LINE = re.compile(r"""^\s*(?:[\w$.]+\s*[:=]\s*)?[\[(]?\s*(?:r|b|f)?(["'`])(?:(?!\1).)*\1\s*[,\])]*\s*(?://.*|#.*)?$""")
 FAKE_SECRET = re.compile(r"fake|example|dummy|sample|test|xxxx|0{8}|placeholder|your[_-]|redacted|bench", re.I)

@@ -16,6 +16,19 @@
 | **Prioritised fixes** | A short, ranked list: remove, pin, replace or rewrite. Optionally as ready-to-merge pull requests (progressive-disclosure rewrites, version pins, CI guardrails). |
 | **CI guardrail** | skill-shield wired into your pipeline so new skills and MCP configs are checked before they reach anyone's agent. |
 
+## Pricing (USD, worldwide)
+
+| Offer | What you get | Price |
+|---|---|---|
+| **Skill & MCP Security Report** | Everything above for up to 25 skills / plugins / MCP servers, with every high and critical finding verified by hand | **from $1,500** |
+| **Fix pack** | We make the fixes: pin versions, replace risky add-ons, slim bloated skills, add the CI guardrail | **from $1,500** |
+| **Custom secure skills & MCP servers** | Built for least privilege and low token cost, scanned and documented | **from $3,000** |
+| **AI Agent Security & Evidence package** | This report plus an [agent-evidence](https://github.com/manishgoel90/agent-evidence) Audit-Ready Setup: vet what agents can load, and record what they do | **from $5,000** |
+
+Prices are quoted up front for your size and scope.
+
+**See a full example:** [sample Skill & MCP Security Report (PDF)](docs/sample-security-report.pdf).
+
 ## What a finding looks like
 
 From the deliberately malicious test skill in this repo (`tests/fixtures/evil-skill`):

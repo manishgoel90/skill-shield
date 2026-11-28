@@ -9,6 +9,33 @@
 
 > Built by **[@manishgoel90](https://github.com/manishgoel90) · AIMM Consulting**. Need your agent, MCP server or skill library security-reviewed, or an AI agent built properly? **📩 [info@aimmconsulting.in](mailto:info@aimmconsulting.in)**
 
+## In plain English
+
+**The problem.** AI assistants like Claude Code, Cursor and Codex can learn new abilities from add-ons called **skills** and **MCP servers**, a bit like apps on a phone. Anyone can publish one on GitHub, and developers install them with a single command. But an add-on is a stranger's instructions and scripts, handed to an AI that can read your files, see your passwords and run commands on your computer. A bad one can hide instructions in invisible text, quietly send your secrets to someone else, or run harmful commands. Most people install them without looking inside.
+
+**What skill-shield does.** It's a **security check for AI add-ons, run before you install them**, like an antivirus scan for apps. In a few seconds it looks inside a skill or MCP server and tells you:
+- 🔒 **Is it safe?** It checks for hidden instructions, invisible text, password theft, dangerous commands and unpinned downloads, and grades it **A to F**.
+- 💸 **What will it cost?** Every add-on takes up some of the AI's attention ("tokens"), which costs money and can make the AI less accurate. skill-shield measures this and can produce a slimmer version.
+
+You get a simple scorecard you can trust or share. No account, no API key, nothing leaves your computer.
+
+**Who it's for.** Every developer who installs AI add-ons, and every company whose engineers do, since one bad add-on on one laptop can expose company code and credentials.
+
+### Free tool, or done for you by AIMM?
+
+The tool is **free and open source**. Checking one add-on yourself takes seconds. Companies come to **AIMM Consulting** when they need it done across a whole team, properly and on the record:
+
+| You do it yourself (free) | AIMM does it for you (paid) |
+|---|---|
+| Scan the add-ons you install | We find **every** skill, plugin and MCP server across your team and repos |
+| Read the scorecard yourself | Every serious finding is **checked by a person**, so there's no false-alarm noise |
+| Decide what to do | You get a ranked fix list, and we can make the fixes for you |
+| Remember to check next time | We add the check to your build pipeline so new add-ons are vetted automatically |
+
+**AIMM offers:** a **Skill & MCP Security Report (from $1,500)**, **custom secure skills and MCP servers (from $3,000)**, and a combined **AI Agent Security & Evidence package with [agent-evidence](https://github.com/manishgoel90/agent-evidence) (from $5,000)**. See [SERVICES.md](SERVICES.md), the **[sample security report (PDF)](docs/sample-security-report.pdf)**, or email **[info@aimmconsulting.in](mailto:info@aimmconsulting.in?subject=Skill%20security%20report)**.
+
+## For engineers
+
 `npx skills add …`, cloning a random `SKILL.md` repo, pasting an MCP server into `claude_desktop_config.json`: each one hands a stranger's instructions and scripts to an agent that can read your files and run shell commands. skill-shield is an open-source CLI and Agent Skill that checks a skill for **prompt injection, secret exfiltration and malicious commands**, and measures **how many tokens it adds to your context**, in seconds, with no API key.
 
 ```text
@@ -205,12 +232,12 @@ Scanned **27 Nov 2026**. The repos are the top 10 by GitHub stars from the [sela
 | 4 | [mattpocock/skills](https://github.com/mattpocock/skills) | 39 | **A** | 39/39 | 0 | 0 | 1 | 47 | 3,732 | — |
 | 5 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 13 | **A** | 13/13 | 0 | 0 | 2 | 109 | 5,544 | — |
 | 6 | [obra/superpowers](https://github.com/obra/superpowers) | 15 | **A** | 15/15 | 0 | 0 | 0 | 50 | 5,452 | — |
-| 7 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | 1089 | **B** | 994/1089 | 0 | 0 | 17 | 82 | 14,538 | — |
+| 7 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | 1089 | **B** | 995/1089 | 0 | 0 | 13 | 82 | 14,538 | — |
 | 8 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | 1 | **B** | 0/1 | 0 | 0 | 1 | 258 | 8,746 | — |
 | 9 | [anthropics/skills](https://github.com/anthropics/skills) | 20 | **C** | 19/20 | 0 | 0 | 1 | 136 | 32,874 | — |
-| 10 | [garrytan/gstack](https://github.com/garrytan/gstack) | 70 | **D** | 42/70 | 0 | 0 | 23 | 45 | 26,983 | — |
+| 10 | [garrytan/gstack](https://github.com/garrytan/gstack) | 70 | **D** | 42/70 | 0 | 0 | 16 | 45 | 26,983 | — |
 
-<sub>**Worst grade** is the lowest-scoring skill in the repo; it blends security (75%) and token efficiency (25%). **Medium** findings are "worth a look", not vulnerabilities. `anthropics/skills` is a C purely on tokens: its `claude-api` skill body is ~33k tokens, while its security grade is A. `garrytan/gstack` has a `SKILL.md` at its repo root, so all 4,120 files count as one skill. Its D reflects 7 distinct capabilities a reviewer should know about (a pipe-to-shell Bun installer, ngrok tunnel docs, permission-bypass flags for CI agents, `execSync`, uploads to its own cloud runner), **not** malicious behaviour. ECC's count includes translated copies of its skills. Per-skill results: [`audits/top10-skills.csv`](audits/top10-skills.csv).</sub>
+<sub>**Worst grade** is the lowest-scoring skill in the repo; it blends security (75%) and token efficiency (25%). **Medium** findings are "worth a look", not vulnerabilities. `anthropics/skills` is a C purely on tokens: its `claude-api` skill body is ~33k tokens, while its security grade is A. `garrytan/gstack` has a `SKILL.md` at its repo root, so all 4,120 files count as one skill. Its D reflects distinct capabilities in its own code that a reviewer should know about (a pipe-to-shell Bun installer, `execSync` calls, `curl` uploads, a permission-bypass flag in a CI smoke test), **not** malicious behaviour. ECC's count includes translated copies of its skills. Per-skill results: [`audits/top10-skills.csv`](audits/top10-skills.csv).</sub>
 
 Reproduce it:
 

@@ -7,7 +7,7 @@ import re
 from typing import Callable, Iterable, List, Optional, Set
 
 from . import loader, scoring, tokens
-from .models import EXFILTRATION, Finding, Report, Severity, SourceFile
+from .models import EXFILTRATION, SECRETS, Finding, Report, Severity, SourceFile
 from .rules import mcp, patterns, python_ast, unicode
 
 CODE_KINDS = {"python", "shell", "javascript"}
@@ -17,6 +17,7 @@ TEST_PATH = re.compile(
     r"(?:^|/)(?:tests?|__tests__|spec|specs|fixtures?|testdata|test-data|corpus|benchmarks?|e2e)/|(?:^|/)test_[^/]*\.py$|_test\.py$|"
     r"\.(?:test|spec)\.[cm]?[jt]sx?$|(?:^|/)conftest\.py$"
 )
+VENDORED = re.compile(r"\.min\.(?:js|mjs|cjs)$|(?:^|/)(?:vendor|vendored|third[_-]party|dist|bundle)/|\.bundle\.js$")
 PROSE_DOWNGRADE = {"SS-EXF-001", "SS-EXF-005", "SS-EXE-005", "SS-SUP-001", "SS-EXE-009"}
 
 
@@ -39,8 +40,36 @@ def scan_files(files: List[SourceFile], ignore: Optional[Set[str]] = None) -> Li
     return _finish(findings, secret_src, net_src, ignore)
 
 
+DOTENV_NAME = re.compile(r"(?:^|/)\.env(?:\.[\w-]+)?$")
+DOTENV_EXAMPLE = re.compile(r"\.(?:example|sample|template|dist|defaults?)$", re.I)
+SECRET_KEY_NAME = re.compile(r"(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|PWD|CREDENTIAL|AUTH|PRIVATE|DATABASE_URL|DSN|CONN(?:ECTION)?_?STR)", re.I)
+PLACEHOLDER_VALUE = re.compile(r"^(?:|changeme|change_me|example|placeholder|todo|xxx+|\*+|<[^>]*>|\$\{[^}]*\}|your[-_ ].*|test|dummy|none|null|false|true|0|1)$", re.I)
+
+
+def _committed_dotenv(f: SourceFile) -> List[Finding]:
+    """A committed .env with real-looking secret values (found in practice; regex token rules miss
+    random hex keys and passwords). Values are never echoed: only key names and lengths."""
+    if not DOTENV_NAME.search(f.path) or DOTENV_EXAMPLE.search(f.path):
+        return []
+    hits = []
+    for n, line in enumerate(f.text.splitlines(), 1):
+        s = line.strip()
+        if not s or s.startswith("#") or "=" not in s:
+            continue
+        k, v = s.split("=", 1)
+        k, v = k.replace("export ", "").strip(), v.strip().strip("\"'")
+        if SECRET_KEY_NAME.search(k) and not PLACEHOLDER_VALUE.match(v) and len(v) >= 8:
+            hits.append((n, k, len(v)))
+    if not hits:
+        return []
+    keys = ", ".join(f"{k} ({ln} chars)" for _, k, ln in hits[:6])
+    return [Finding("SS-SEC-002", Severity.HIGH, SECRETS,
+                    f"Committed .env file with {len(hits)} real-looking secret value(s)", f.path, hits[0][0], keys, "static",
+                    "Remove it from git (git rm --cached), add .env to .gitignore, and rotate every value that is used beyond local dev.")]
+
+
 def _scan_one(f: SourceFile, secret_src: List[str], net_src: List[str]) -> List[Finding]:
-    findings: List[Finding] = []
+    findings: List[Finding] = _committed_dotenv(f)
     findings += unicode.scan(f)
     for fd in patterns.scan(f):
         # Prose that merely *mentions* .env or sudo is far less risky than code that does it,
@@ -95,6 +124,13 @@ def _finish(findings: List[Finding], secret_src: List[str], net_src: List[str], 
             secret_src[0], 0, f"secrets: {', '.join(sorted(set(secret_src))[:3])} | network: {', '.join(sorted(set(net_src))[:3])}",
             "correlation", "Check whether data can flow from the first file to the second.",
         ))
+    # Minified / vendored third-party bundles (three.min.js, dist/) are unreadable by design; their eval and
+    # blob patterns are noise. Shipping one is a supply-chain question, not an injection finding.
+    for fd in findings:
+        if fd.file and VENDORED.search(fd.file) and fd.rule_id in ("SS-EXE-008", "SS-OBF-001", "SS-OBF-002") \
+                and fd.severity > Severity.INFO:
+            fd.severity = Severity.INFO
+            fd.message += " (minified/vendored third-party code)"
     # Test suites and attack corpora (common in security tooling) contain attack strings on purpose.
     for fd in findings:
         if fd.file and TEST_PATH.search(fd.file) and fd.severity > Severity.INFO and fd.source != "correlation":
@@ -129,11 +165,29 @@ def build_report(target_display: str, group: str, files: List[SourceFile], ignor
     rep = Report(target=target_display if group in ("", ".") else f"{target_display.rstrip('/')}/{group}", name=name, kind=kind,
                  files_scanned=len(files))
     rep.findings = scan_files(files, ignore)
+    loaded: Set[str] = set()
     if is_skill:
         tp, tfind = tokens.profile(files, group, counter)
         rep.tokens = tp
+        prefix = "" if group in ("", ".") else group.rstrip("/") + "/"
+        loaded = {f.path for f in files if f.kind == "skill_md"} | {prefix + r for r in tp.referenced_files}
         rep.findings += [f for f in tfind if f.rule_id not in (ignore or set())]
+    _downgrade_human_docs(rep.findings, files, loaded)
     return scoring.score(rep)
+
+
+HUMAN_DOC_EXEMPT = ("SS-UNI", "SS-HID")  # hidden text targets whoever reads the file, human or agent
+
+
+def _downgrade_human_docs(findings: List[Finding], files: List[SourceFile], loaded: Set[str]) -> None:
+    """Markdown the agent never loads (READMEs, launch posts, deployment guides that SKILL.md doesn't
+    reference) is written for people. Attack *examples* quoted there are not attacks on the agent."""
+    kinds = {f.path: f.kind for f in files}
+    for fd in findings:
+        if (kinds.get(fd.file) == "markdown" and fd.file not in loaded and fd.is_security
+                and Severity.LOW < fd.severity < Severity.CRITICAL and not fd.rule_id.startswith(HUMAN_DOC_EXEMPT)):
+            fd.severity = Severity.LOW
+            fd.message += " (human-facing doc the agent doesn't load)"
 
 
 def scan_target(target: str, ignore: Optional[Iterable[str]] = None, per_skill: bool = True,
