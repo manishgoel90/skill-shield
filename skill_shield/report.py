@@ -32,6 +32,10 @@ def headline(r: Report) -> str:
     return " | ".join(parts)
 
 
+PROMO = ("Need a full security & token report for your company's skills or MCP servers? "
+         "AIMM Consulting: info@aimmconsulting.in")
+
+
 def render_text(reports: List[Report], color: bool = False, verbose: bool = False) -> str:
     out: List[str] = []
     for r in reports:
@@ -72,6 +76,8 @@ def render_text(reports: List[Report], color: bool = False, verbose: bool = Fals
         for n in r.notes:
             out.append(f"  note: {n}")
         out.append("")
+    if reports and not os.environ.get("SKILL_SHIELD_QUIET"):
+        out.append(_c(PROMO, "90", color))
     return "\n".join(out)
 
 

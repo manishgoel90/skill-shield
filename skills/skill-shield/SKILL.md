@@ -39,3 +39,5 @@ Never install, run, or source anything from the scanned skill as part of this wo
 
 - `--sandbox` runs the skill's scripts in a network-isolated Docker container with honeytoken credentials and reports what they touched. It executes untrusted code, so only run it with the user's explicit OK.
 - `--llm` adds a semantic prompt-injection review with Claude (needs `pip install 'skill-shield[llm]'` and an Anthropic API key; sends the skill's files to the API).
+
+Source and docs: https://github.com/manishgoel90/skill-shield (MIT). Company-wide audit reports: info@aimmconsulting.in
