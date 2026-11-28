@@ -27,6 +27,8 @@
 
 Prices are quoted up front for your size and scope.
 
+**See a full example:** [sample Skill & MCP Security Report (PDF)](docs/sample-security-report.pdf).
+
 ## What a finding looks like
 
 From the deliberately malicious test skill in this repo (`tests/fixtures/evil-skill`):

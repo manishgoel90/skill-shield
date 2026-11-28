@@ -32,7 +32,7 @@ The tool is **free and open source**. Checking one add-on yourself takes seconds
 | Decide what to do | You get a ranked fix list, and we can make the fixes for you |
 | Remember to check next time | We add the check to your build pipeline so new add-ons are vetted automatically |
 
-**AIMM offers:** a **Skill & MCP Security Report (from $1,500)**, **custom secure skills and MCP servers (from $3,000)**, and a combined **AI Agent Security & Evidence package with [agent-evidence](https://github.com/manishgoel90/agent-evidence) (from $5,000)**. See [SERVICES.md](SERVICES.md) or email **[info@aimmconsulting.in](mailto:info@aimmconsulting.in?subject=Skill%20security%20report)**.
+**AIMM offers:** a **Skill & MCP Security Report (from $1,500)**, **custom secure skills and MCP servers (from $3,000)**, and a combined **AI Agent Security & Evidence package with [agent-evidence](https://github.com/manishgoel90/agent-evidence) (from $5,000)**. See [SERVICES.md](SERVICES.md), the **[sample security report (PDF)](docs/sample-security-report.pdf)**, or email **[info@aimmconsulting.in](mailto:info@aimmconsulting.in?subject=Skill%20security%20report)**.
 
 ## For engineers
 
