@@ -6,3 +6,6 @@ dist/
 .venv/
 .pytest_cache/
 *.sarif
+
+# graphify knowledge graph (rebuild with: graphify update .)
+graphify-out/
