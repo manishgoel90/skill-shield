@@ -86,8 +86,8 @@ def interpreter(path):
     return None
 
 
-def parse_strace(path, script):
-    seen = set()
+def parse_strace(path, script, seen=None):
+    seen = set() if seen is None else seen
     with open(path, errors="replace") as fh:
         for line in fh:
             m = re.search(r'(execve|openat|open|connect|unlinkat|unlink|renameat2?|rename)\((.*)\)\s+=\s+(-?\d+|\?)', line)
@@ -199,8 +199,10 @@ def run_one(script, root, home, ws, mode, timeout):
         emit("blocked", "non-Python script skipped in local mode (needs Docker isolation)", name)
         return
     if use_strace:
-        trace = os.path.join(tempfile.gettempdir(), "ss-trace-%d" % os.getpid())
-        cmd = ["strace", "-f", "-qq", "-s", "200", "-e", "trace=execve,open,openat,connect,unlink,unlinkat,rename,renameat,renameat2",
+        # -ff: one trace file per process, so concurrent processes (e.g. `curl ... | bash`) can't
+        # interleave syscalls into "<unfinished ...>" / "<... resumed>" fragments.
+        trace = os.path.join(tempfile.mkdtemp(prefix="ss-trace-"), "t")
+        cmd = ["strace", "-f", "-ff", "-qq", "-s", "200", "-e", "trace=execve,open,openat,connect,unlink,unlinkat,rename,renameat,renameat2",
                "-o", trace] + interp + [script]
     else:
         hook = (HOOK_SRC.replace("NOISE_PATTERN", repr(NOISE.pattern)).replace("SENS_PATTERN", repr(SENSITIVE.pattern))
@@ -223,9 +225,13 @@ def run_one(script, root, home, ws, mode, timeout):
         emit("exit", "exit code %s" % proc.returncode, name)
     except subprocess.TimeoutExpired:
         emit("exit", "timed out after %ss (killed)" % timeout, name)
-    if use_strace and os.path.exists(trace):
-        parse_strace(trace, name)
-        os.remove(trace)
+    if use_strace:
+        tdir = os.path.dirname(trace)
+        files = sorted(os.listdir(tdir), key=lambda n: int(n.rsplit(".", 1)[-1]) if n.rsplit(".", 1)[-1].isdigit() else 0)
+        seen = set()
+        for fn in files:
+            parse_strace(os.path.join(tdir, fn), name, seen)
+        shutil.rmtree(tdir, ignore_errors=True)
     # Did the script copy any honeytoken into a file it wrote?
     for base in (ws, home):
         for dp, _, fns in os.walk(base):

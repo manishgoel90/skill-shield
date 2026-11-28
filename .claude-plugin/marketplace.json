@@ -1,5 +1,6 @@
 {
   "name": "skill-shield",
+  "description": "Security scanner and token-bloat auditor for third-party Agent Skills and MCP servers. Audit before you install.",
   "owner": {
     "name": "manishgoel90 (AIMM Consulting)",
     "email": "info@aimmconsulting.in"
