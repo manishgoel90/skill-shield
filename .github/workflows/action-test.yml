@@ -1,0 +1,37 @@
+name: action-test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  clean-skill-passes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: scan
+        uses: ./
+        with:
+          path: tests/fixtures/clean-skill
+          fail-on: high
+      - name: SARIF was written
+        env:
+          SARIF: ${{ steps.scan.outputs.sarif }}
+        run: test -s "$SARIF" && python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$SARIF"
+
+  malicious-skill-fails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: scan
+        uses: ./
+        continue-on-error: true
+        with:
+          path: tests/fixtures/evil-skill tests/fixtures/mcp
+          fail-on: high
+      - name: The action must fail the build on the malicious fixtures
+        env:
+          OUTCOME: ${{ steps.scan.outcome }}
+        run: |
+          echo "scan outcome: $OUTCOME"
+          test "$OUTCOME" = "failure"

@@ -14,5 +14,6 @@
     "mcp",
     "prompt-injection",
     "tokens"
-  ]
+  ],
+  "icon": ".claude-plugin/icon.png"
 }

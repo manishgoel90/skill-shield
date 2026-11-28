@@ -1,5 +1,6 @@
 name: skill-shield
 description: Scan Agent Skills and MCP configs for prompt injection, exfiltration, malicious commands and token bloat.
+author: manishgoel90 (AIMM Consulting)
 branding:
   icon: shield
   color: green
@@ -13,6 +14,10 @@ inputs:
   sarif:
     description: Write SARIF to this file for GitHub code scanning (empty to skip)
     default: skill-shield.sarif
+outputs:
+  sarif:
+    description: Path of the SARIF file (empty if disabled)
+    value: ${{ steps.scan.outputs.sarif }}
 runs:
   using: composite
   steps:
@@ -20,11 +25,21 @@ runs:
       with:
         python-version: "3.12"
     - shell: bash
-      run: pip install --quiet "${{ github.action_path }}"
-    - shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: pip install --quiet "$ACTION_PATH"
+    - id: scan
+      shell: bash
+      # Inputs go through env vars, never straight into the script (avoids workflow script injection).
+      env:
+        SS_PATHS: ${{ inputs.path }}
+        SS_FAIL_ON: ${{ inputs.fail-on }}
+        SS_SARIF: ${{ inputs.sarif }}
       run: |
-        skill-shield scan ${{ inputs.path }} -f markdown --fail-on none >> "$GITHUB_STEP_SUMMARY"
-        if [ -n "${{ inputs.sarif }}" ]; then
-          skill-shield scan ${{ inputs.path }} -f sarif -o "${{ inputs.sarif }}" --fail-on none
+        read -r -a paths <<< "$SS_PATHS"
+        skill-shield scan "${paths[@]}" -f markdown --fail-on none >> "$GITHUB_STEP_SUMMARY"
+        if [ -n "$SS_SARIF" ]; then
+          skill-shield scan "${paths[@]}" -f sarif -o "$SS_SARIF" --fail-on none
         fi
-        skill-shield scan ${{ inputs.path }} --fail-on "${{ inputs.fail-on }}"
+        echo "sarif=$SS_SARIF" >> "$GITHUB_OUTPUT"
+        skill-shield scan "${paths[@]}" --fail-on "$SS_FAIL_ON"
