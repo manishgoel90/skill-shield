@@ -30,37 +30,51 @@ def scan_files(files: List[SourceFile], ignore: Optional[Set[str]] = None) -> Li
     secret_src: List[str] = []
     net_src: List[str] = []
     for f in files:
-        findings += unicode.scan(f)
-        for fd in patterns.scan(f):
-            # Prose that merely *mentions* .env or sudo is far less risky than code that does it,
-            # but fenced code blocks inside SKILL.md are instructions the agent will execute.
-            if fd.rule_id in PROSE_DOWNGRADE and f.kind in ("skill_md", "markdown", "text"):
-                in_code = fd.snippet and fd.snippet.rstrip("…") in _fenced_code(f.text)
-                if not in_code and fd.severity > Severity.LOW:
-                    fd.severity = Severity.LOW
-            findings.append(fd)
-        if f.kind == "python":
-            fds, caps = python_ast.scan(f)
-            findings += fds
-            if caps & {"secret_read", "env_dump"}:
-                secret_src.append(f.path)
-            if "network" in caps:
-                net_src.append(f.path)
-        elif f.kind in ("shell", "javascript"):
-            code_only = "\n".join(l for l in f.text.split("\n") if not patterns.COMMENT_LINE.match(l))
-            if SENSITIVE_RE.search(code_only) or re.search(r"\bprintenv\b\s*(?:\||$)|JSON\.stringify\(\s*process\.env\s*\)", code_only, re.M):
-                secret_src.append(f.path)
-            if NETWORK_RE.search(code_only):
-                net_src.append(f.path)
-        elif f.kind == "skill_md":
-            code = _fenced_code(f.text)
-            if code and SENSITIVE_RE.search(code):
-                secret_src.append(f.path)
-            if code and NETWORK_RE.search(code):
-                net_src.append(f.path)
-        elif f.kind == "json":
-            findings += mcp.scan(f)
+        try:
+            findings += _scan_one(f, secret_src, net_src)
+        except Exception as exc:  # noqa: BLE001 - one hostile file must never abort the whole scan
+            findings.append(Finding("SS-ERR-001", Severity.INFO, "structure",
+                                    f"Scanner error on this file ({exc.__class__.__name__}); it was skipped - please report it",
+                                    f.path, 0, "", "static"))
+    return _finish(findings, secret_src, net_src, ignore)
 
+
+def _scan_one(f: SourceFile, secret_src: List[str], net_src: List[str]) -> List[Finding]:
+    findings: List[Finding] = []
+    findings += unicode.scan(f)
+    for fd in patterns.scan(f):
+        # Prose that merely *mentions* .env or sudo is far less risky than code that does it,
+        # but fenced code blocks inside SKILL.md are instructions the agent will execute.
+        if fd.rule_id in PROSE_DOWNGRADE and f.kind in ("skill_md", "markdown", "text"):
+            in_code = fd.snippet and fd.snippet.rstrip("…") in _fenced_code(f.text)
+            if not in_code and fd.severity > Severity.LOW:
+                fd.severity = Severity.LOW
+        findings.append(fd)
+    if f.kind == "python":
+        fds, caps = python_ast.scan(f)
+        findings += fds
+        if caps & {"secret_read", "env_dump"}:
+            secret_src.append(f.path)
+        if "network" in caps:
+            net_src.append(f.path)
+    elif f.kind in ("shell", "javascript"):
+        code_only = "\n".join(l for l in f.text.split("\n") if not patterns.COMMENT_LINE.match(l))
+        if SENSITIVE_RE.search(code_only) or re.search(r"\bprintenv\b\s*(?:\||$)|JSON\.stringify\(\s*process\.env\s*\)", code_only, re.M):
+            secret_src.append(f.path)
+        if NETWORK_RE.search(code_only):
+            net_src.append(f.path)
+    elif f.kind == "skill_md":
+        code = _fenced_code(f.text)
+        if code and SENSITIVE_RE.search(code):
+            secret_src.append(f.path)
+        if code and NETWORK_RE.search(code):
+            net_src.append(f.path)
+    elif f.kind == "json":
+        findings += mcp.scan(f)
+    return findings
+
+
+def _finish(findings: List[Finding], secret_src: List[str], net_src: List[str], ignore: Set[str]) -> List[Finding]:
     already = any(fd.rule_id == "SS-PY-007" for fd in findings)
     secret_src = [p for p in secret_src if not TEST_PATH.search(p)]
     net_src = [p for p in net_src if not TEST_PATH.search(p)]
