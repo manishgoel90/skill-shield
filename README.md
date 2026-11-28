@@ -3,7 +3,7 @@
 **Audit Agent Skills and MCP servers before you install them.**
 
 [![CI](https://github.com/manishgoel90/skill-shield/actions/workflows/ci.yml/badge.svg)](https://github.com/manishgoel90/skill-shield/actions/workflows/ci.yml)
-![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -45,7 +45,7 @@ skill-shield scan ./my-skills/                                    # one scorecar
 skill-shield scan ~/Library/Application\ Support/Claude/claude_desktop_config.json
 ```
 
-Zero runtime dependencies, Python 3.9+. Git URLs are shallow-cloned to a temp directory with hooks and LFS smudging disabled. **Nothing from the target is executed** unless you pass `--sandbox`.
+Zero runtime dependencies, Python 3.10+. Git URLs are shallow-cloned to a temp directory with hooks and LFS smudging disabled. **Nothing from the target is executed** unless you pass `--sandbox`.
 
 ### Use it as an Agent Skill / Claude Code plugin
 
@@ -162,7 +162,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: read, security-events: write }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: manishgoel90/skill-shield@main
         with: { path: skills/, fail-on: high }
       - uses: github/codeql-action/upload-sarif@v3
