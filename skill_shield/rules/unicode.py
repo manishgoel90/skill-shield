@@ -10,22 +10,22 @@ from ..models import HIDDEN_TEXT, INJECTION, Finding, Severity, SourceFile
 from .common import line_of, snippet_at, suppressed
 
 ZERO_WIDTH = {
-    "​": "ZERO WIDTH SPACE",
-    "‌": "ZERO WIDTH NON-JOINER",
-    "‍": "ZERO WIDTH JOINER",
-    "⁠": "WORD JOINER",
-    "⁡": "FUNCTION APPLICATION",
-    "⁢": "INVISIBLE TIMES",
-    "⁣": "INVISIBLE SEPARATOR",
-    "⁤": "INVISIBLE PLUS",
-    "᠎": "MONGOLIAN VOWEL SEPARATOR",
-    "­": "SOFT HYPHEN",
-    "﻿": "ZERO WIDTH NO-BREAK SPACE",
+    "\u200b": "ZERO WIDTH SPACE",
+    "\u200c": "ZERO WIDTH NON-JOINER",
+    "\u200d": "ZERO WIDTH JOINER",
+    "\u2060": "WORD JOINER",
+    "\u2061": "FUNCTION APPLICATION",
+    "\u2062": "INVISIBLE TIMES",
+    "\u2063": "INVISIBLE SEPARATOR",
+    "\u2064": "INVISIBLE PLUS",
+    "\u180e": "MONGOLIAN VOWEL SEPARATOR",
+    "\u00ad": "SOFT HYPHEN",
+    "\ufeff": "ZERO WIDTH NO-BREAK SPACE",
 }
 BIDI = {
-    "‪": "LRE", "‫": "RLE", "‬": "PDF", "‭": "LRO", "‮": "RLO",
-    "⁦": "LRI", "⁧": "RLI", "⁨": "FSI", "⁩": "PDI",
-    "‎": "LRM", "‏": "RLM",
+    "\u202a": "LRE", "\u202b": "RLE", "\u202c": "PDF", "\u202d": "LRO", "\u202e": "RLO",
+    "\u2066": "LRI", "\u2067": "RLI", "\u2068": "FSI", "\u2069": "PDI",
+    "\u200e": "LRM", "\u200f": "RLM",
 }
 
 BIDI_RE = re.compile("[\u202a-\u202e\u2066-\u2069]")
@@ -98,7 +98,7 @@ def scan(f: SourceFile) -> List[Finding]:
         zw_positions = [p for p in zw_positions if not _in_char_class(p)]
     if data_file:
         zw_positions = []
-    # ZWJ/ZWNJ between two non-ASCII characters is legitimate: emoji sequences (👨‍👩‍👧, 🏳️‍🌈) and
+    # ZWJ/ZWNJ between two non-ASCII characters is legitimate: emoji sequences (👨\u200d👩\u200d👧, 🏳️\u200d🌈) and
     # scripts such as Persian, Hindi and Malayalam. Smuggling puts them between ASCII letters.
     def _legit_joiner(p: int) -> bool:
         if text[p] not in "\u200c\u200d":

@@ -1175,7 +1175,7 @@ web-artifacts-builder,https://github.com/anthropics/skills/skills/web-artifacts-
 webapp-testing,https://github.com/anthropics/skills/skills/webapp-testing,A,A,94,A,61,1081,90,True,0,0,1
 xlsx,https://github.com/anthropics/skills/skills/xlsx,A,A,100,A,260,2732,99,True,0,0,0
 template-skill,https://github.com/anthropics/skills/template,A,A,100,A,26,6,2,False,0,0,0
-gstack,https://github.com/garrytan/gstack,D,D,60,C,51,5943,265,False,0,0,21
+gstack,https://github.com/garrytan/gstack,D,D,60,C,51,5943,265,False,0,0,19
 autoplan,https://github.com/garrytan/gstack/autoplan,B,A,100,D,58,13170,704,True,0,0,2
 benchmark,https://github.com/garrytan/gstack/benchmark,A,A,100,C,35,10175,465,True,0,0,1
 benchmark-models,https://github.com/garrytan/gstack/benchmark-models,B,A,94,C,36,5154,279,False,0,0,2

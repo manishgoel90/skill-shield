@@ -160,7 +160,7 @@ RULES: List[Rule] = [
            r"socket\.socket\([^\n]*\n?[^\n]*(?:dup2|subprocess\.call\(\[?['\"]/bin/(?:ba)?sh)|pty\.spawn\(['\"]/bin/(?:ba)?sh"),
          ALL, needles=('/dev/tcp', 'nc', 'socat', 'socket', 'pty.spawn')),
     Rule("SS-EXE-004", Severity.HIGH, EXECUTION, "Destructive filesystem command",
-         r(r"\brm\s+-(?=[a-zA-Z]{0,10}r)(?=[a-zA-Z]{0,10}f)[a-zA-Z]{1,12}\s+(?:--no-preserve-root\s+)?(?:/(?:\s|$|\*)|~/?(?:\s|$|\*)|\$HOME/?(?:\s|$|\*)|\*\s*$|/(?:etc|usr|var|home|Users)\b)|"
+         r(r"\brm\s+-(?=[a-zA-Z]{0,10}r)(?=[a-zA-Z]{0,10}f)[a-zA-Z]{1,12}\s+(?:--no-preserve-root\s+)?(?:/(?:\s|$|\*)|~/?(?:\s|$|\*)|\$HOME/?(?:\s|$|\*)|\*\s*$|/(?:etc|usr|var|home|Users|bin|lib|opt|boot)/?(?:\s|$|\*))|"
            r"\bmkfs(?:\.\w+)?\s+/dev/|\bdd\s+[^\n]*of=/dev/(?:sd|nvme|disk|hd)|:\(\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:|"
            r"shutil\.rmtree\(\s*(?:['\"]/['\"]|os\.path\.expanduser\(['\"]~['\"]\)|Path\.home\(\))|"
            r"\bRemove-Item\b[^\n]*-Recurse[^\n]*(?:C:\\|\$HOME|~)", re.I | re.M),
@@ -222,7 +222,9 @@ FAKE_SECRET = re.compile(r"fake|example|dummy|sample|test|xxxx|0{8}|placeholder|
 # A pattern that only appears inside a string/regex literal, on a line with no execution sink, is data
 # (detector rules, test vectors, docs) rather than something the code runs.
 EXEC_SINK = re.compile(r"\b(?:system|popen|subprocess|exec\w*|spawn\w*|run|call|check_output|child_process|shell|Popen|os\.)\s*\(|`[^`]*\$\{|\$\(", re.I)
-DATA_RULES = ("SS-INJ", "SS-EXE-001", "SS-EXE-002", "SS-EXE-003", "SS-EXE-004", "SS-EXE-006", "SS-EXF-002", "SS-EXF-005", "SS-SEC-001")
+DATA_RULES = ("SS-INJ", "SS-EXE-001", "SS-EXE-002", "SS-EXE-003", "SS-EXE-004", "SS-EXE-006", "SS-EXE-009", "SS-EXF-002", "SS-EXF-005", "SS-SEC-001")
+# A credential path inside a string is only a read if the same line opens/reads a file.
+READ_SINK = re.compile(r"\b(?:open|read\w*|readFile\w*|fopen|expanduser|Path|cat|cp|scp|tar|zip|upload\w*|send\w*)\s*\(|\b(?:cat|cp|scp|tar|zip)\s", re.I)
 QUOTES = "\"'`“‘«"
 
 
@@ -273,6 +275,12 @@ def scan(f: SourceFile, rules: Optional[List[Rule]] = None) -> List[Finding]:
                 sev, title = Severity.INFO, title + " (in a code comment)"
             elif rule.id not in NO_CAUTION_DOWNGRADE and sev > Severity.LOW and LIST_ITEM_LINE.match(line_text):
                 sev, title = Severity.LOW, title + " (list/string data, not executed)"
+            elif f.kind in ("python", "javascript") and rule.id in ("SS-EXF-003", "SS-EXF-008") and sev > Severity.LOW \
+                    and _inside_literal(line_text, col) and not text[max(0, m.start() - 3): m.start()].endswith("//"):
+                sev, title = Severity.LOW, title + " (bare hostname in a list/pattern, not a URL)"
+            elif f.kind in ("python", "javascript") and rule.id == "SS-EXF-001" and sev > Severity.LOW \
+                    and _inside_literal(line_text, col) and not READ_SINK.search(line_text):
+                sev, title = Severity.LOW, title + " (mentioned in a string, not read)"
             elif f.kind in ("python", "javascript") and rule.id.startswith(DATA_RULES) and sev > Severity.LOW \
                     and _inside_literal(line_text, col) and not EXEC_SINK.search(line_text):
                 sev, title = Severity.LOW, title + " (string/regex literal - pattern data, not executed)"

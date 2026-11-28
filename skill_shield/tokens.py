@@ -14,7 +14,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 from .models import BLOAT, STRUCTURE, Finding, Severity, SourceFile, TokenProfile
 
 WORD_RE = re.compile(r"[A-Za-z]+|\d+|[^\sA-Za-z\d]")
-FRONTMATTER_RE = re.compile(r"\A﻿?---\s*\n(.*?)\n---\s*(?:\n|\Z)", re.S)
+FRONTMATTER_RE = re.compile(r"\A\ufeff?---\s*\n(.*?)\n---\s*(?:\n|\Z)", re.S)
 LINK_RE = re.compile(r"\]\(\s*<?([^)\s>#]+)[^)]*\)|`([\w./-]+\.(?:md|txt|py|sh|js|ts|json|ya?ml|csv))`|\b((?:references?|docs?|resources?|examples?|scripts?|templates?)/[\w./-]+)")
 FENCE_RE = re.compile(r"^(```|~~~)[^\n]*\n(.*?)^\1\s*$", re.S | re.M)
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
