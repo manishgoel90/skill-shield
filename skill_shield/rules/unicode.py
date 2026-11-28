@@ -98,6 +98,16 @@ def scan(f: SourceFile) -> List[Finding]:
         zw_positions = [p for p in zw_positions if not _in_char_class(p)]
     if data_file:
         zw_positions = []
+    # ZWJ/ZWNJ between two non-ASCII characters is legitimate: emoji sequences (👨‍👩‍👧, 🏳️‍🌈) and
+    # scripts such as Persian, Hindi and Malayalam. Smuggling puts them between ASCII letters.
+    def _legit_joiner(p: int) -> bool:
+        if text[p] not in "\u200c\u200d":
+            return False
+        prev = text[p - 1] if p > 0 else ""
+        nxt = text[p + 1] if p + 1 < len(text) else ""
+        return bool(prev and nxt) and not prev.isascii() and not nxt.isascii() and prev not in ZERO_WIDTH and nxt not in ZERO_WIDTH
+
+    zw_positions = [p for p in zw_positions if not _legit_joiner(p)]
     if f.kind in ("python", "javascript", "shell"):  # BOM-stripping code (`replace(/^\ufeff/, '')`) is common
         zw_positions = [p for p in zw_positions if text[p] != "\ufeff"]
     if bidi_positions:

@@ -25,9 +25,11 @@ def _compress_prose(out: str) -> str:
     out = re.sub(r"\bin order to\b", "to", out, flags=re.I)
     out = FILLER_RE.sub("\x00", out)
     # capitalise only where a removed filler phrase started a sentence/line
-    out = re.sub(r"((?:^|[.!?:]\s+|\n\s*(?:[-*]\s+)?))\x00([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)
+    if "\x00" in out:  # bounded, anchored on the marker: no quadratic scan over long whitespace runs
+        out = re.sub(r"(?<=[.!?:] )\x00([a-z])|(?<=^)\x00([a-z])|(?<=\n)([ \t]{0,8}(?:[-*][ \t]+)?)\x00([a-z])",
+                     lambda m: (m.group(3) or "") + (m.group(1) or m.group(2) or m.group(4)).upper(), out)
     out = out.replace("\x00", "")
-    out = re.sub(r"[ \t]+\n", "\n", out)
+    out = "\n".join(line.rstrip(" \t") for line in out.split("\n"))  # linear; a regex here is quadratic on long space runs
     return re.sub(r"\n{3,}", "\n\n", out)
 
 

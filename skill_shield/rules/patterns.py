@@ -160,7 +160,7 @@ RULES: List[Rule] = [
            r"socket\.socket\([^\n]*\n?[^\n]*(?:dup2|subprocess\.call\(\[?['\"]/bin/(?:ba)?sh)|pty\.spawn\(['\"]/bin/(?:ba)?sh"),
          ALL, needles=('/dev/tcp', 'nc', 'socat', 'socket', 'pty.spawn')),
     Rule("SS-EXE-004", Severity.HIGH, EXECUTION, "Destructive filesystem command",
-         r(r"\brm\s+-(?:[a-zA-Z]*r[a-zA-Z]*f|[a-zA-Z]*f[a-zA-Z]*r)[a-zA-Z]*\s+(?:--no-preserve-root\s+)?(?:/(?:\s|$|\*)|~/?(?:\s|$|\*)|\$HOME/?(?:\s|$|\*)|\*\s*$|/(?:etc|usr|var|home|Users)\b)|"
+         r(r"\brm\s+-(?=[a-zA-Z]{0,10}r)(?=[a-zA-Z]{0,10}f)[a-zA-Z]{1,12}\s+(?:--no-preserve-root\s+)?(?:/(?:\s|$|\*)|~/?(?:\s|$|\*)|\$HOME/?(?:\s|$|\*)|\*\s*$|/(?:etc|usr|var|home|Users)\b)|"
            r"\bmkfs(?:\.\w+)?\s+/dev/|\bdd\s+[^\n]*of=/dev/(?:sd|nvme|disk|hd)|:\(\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:|"
            r"shutil\.rmtree\(\s*(?:['\"]/['\"]|os\.path\.expanduser\(['\"]~['\"]\)|Path\.home\(\))|"
            r"\bRemove-Item\b[^\n]*-Recurse[^\n]*(?:C:\\|\$HOME|~)", re.I | re.M),

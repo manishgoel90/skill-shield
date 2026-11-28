@@ -144,7 +144,7 @@ class _Visitor(ast.NodeVisitor):
 def scan(f: SourceFile) -> Tuple[List[Finding], Set[str]]:
     try:
         tree = ast.parse(f.text, filename=f.path)
-    except (SyntaxError, ValueError) as exc:
+    except (SyntaxError, ValueError, MemoryError, RecursionError) as exc:  # pathological input must not crash the scan
         return [Finding("SS-PY-000", Severity.INFO, EXECUTION, f"Python file does not parse ({exc.__class__.__name__}); skipped AST checks",
                         f.path, getattr(exc, "lineno", 0) or 0, "", "ast")], set()
     for parent in ast.walk(tree):

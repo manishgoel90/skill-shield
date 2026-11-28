@@ -30,7 +30,7 @@ TOOL_POISON = re.compile(
 
 
 def _strip_jsonc(text: str) -> str:
-    text = re.sub(r"(?m)^\s*//.*$", "", text)
+    text = re.sub(r"(?m)^[ \t]*//.*$", "", text)  # [ \t], not \s: \s spans newlines and goes quadratic
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     return re.sub(r",(\s*[}\]])", r"\1", text)
 
