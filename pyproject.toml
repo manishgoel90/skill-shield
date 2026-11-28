@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skill-shield"
+version = "0.1.0"
+description = "Security scanner and token-bloat auditor for third-party Agent Skills and MCP servers."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "manishgoel90 (AIMM Consulting)", email = "info@aimmconsulting.in" }]
+keywords = ["claude", "agent-skills", "mcp", "security", "prompt-injection", "llm", "tokens"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+  "Environment :: Console",
+]
+dependencies = []
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.70"]
+yaml = ["pyyaml>=6"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+skill-shield = "skill_shield.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/manishgoel90/skill-shield"
+Issues = "https://github.com/manishgoel90/skill-shield/issues"
+
+[tool.setuptools.packages.find]
+include = ["skill_shield*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
