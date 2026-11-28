@@ -63,7 +63,7 @@ It's MIT and open source. Run it on the skill you're about to install and post y
 
 github.com/manishgoel90/skill-shield
 
-I do agent and MCP security reviews and build production agents: info@aimmconsulting.in
+Need a human-verified security & token report for your company's skills and MCP servers? Reach out to AIMM Consulting: info@aimmconsulting.in
 
 ---
 
@@ -88,9 +88,34 @@ What this means for engineering leaders:
 skill-shield is MIT-licensed, has zero dependencies, needs no API key, and ships as a CLI, a Claude Code plugin and a GitHub Action:
 👉 https://github.com/manishgoel90/skill-shield
 
-If your team is rolling out AI agents and wants a security review of your skills, MCP servers and agent permissions, or wants agents built properly from the start, I'd like to help: **info@aimmconsulting.in**
+**Need a report for your company's skills?** The tool is free; if you want a human-verified security & token report on the skills, plugins and MCP servers your team actually uses, reach out to AIMM Consulting: **info@aimmconsulting.in** (subject: "Skill security report").
 
 #AIAgents #ClaudeCode #MCP #AppSec #LLMSecurity #DevTools
+
+---
+
+## LinkedIn: company report offer (post 2–3 days after the launch post)
+
+**Do you know which AI agent skills your developers have installed?**
+
+Most teams don't. Skills and MCP servers are one-command installs for Claude Code, Cursor, Codex and Copilot, and each one hands a stranger's instructions and scripts to an agent that can read your code and run shell commands.
+
+Last week I open-sourced skill-shield and used it to audit the 10 most-starred skill repos (1,313 skills). The popular ones were clean. The long tail is where the risk is, and where most of the token waste is.
+
+**If you want to know where your company stands, AIMM Consulting now offers a Skill & MCP Security Report:**
+🔍 Inventory of every skill, plugin and MCP server in use, and whether it's pinned
+🛡️ Full security scan, with every serious finding verified by hand (no scanner noise)
+🧪 Sandbox run: what each skill's scripts actually read, write and try to reach
+🔐 Agent permissions review
+💸 Token cost per skill, and what fixing the worst ones saves
+✅ A prioritised fix list, optionally as ready-to-merge PRs, plus a CI guardrail so it stays clean
+
+📩 **Reach out: info@aimmconsulting.in** (subject: "Skill security report")
+Details: https://github.com/manishgoel90/skill-shield/blob/main/SERVICES.md
+
+The scanner itself stays free and open source: https://github.com/manishgoel90/skill-shield
+
+#AIAgents #AppSec #ClaudeCode #MCP #DevSecOps
 
 ---
 
@@ -145,6 +170,7 @@ If useful, I can send a PR that splits the large skills into progressive-disclos
 Manish
 AIMM Consulting · info@aimmconsulting.in
 https://github.com/manishgoel90/skill-shield
+P.S. If a full report across all your skills and MCP servers would help, here's what it covers: https://github.com/manishgoel90/skill-shield/blob/main/SERVICES.md
 
 ---
 

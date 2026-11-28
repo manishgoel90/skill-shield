@@ -35,6 +35,12 @@
 
 > 📊 **We scanned the 10 most-starred skill repos (1,313 skills).** They had zero malicious findings, but **58% load more than 2,000 tokens** every time they fire, and a third have no progressive disclosure. [See the audit ↓](#public-audit-the-10-most-starred-skill-repos)
 
+## 🏢 Need a report for your company's skills?
+
+The tool is free. If you want a **human-verified security & token report** on the skills, plugins and MCP servers your team actually uses, with every serious finding checked by hand, sandbox results, an agent-permissions review and a prioritised fix list, **reach out to AIMM Consulting**:
+
+**📩 [info@aimmconsulting.in](mailto:info@aimmconsulting.in?subject=Skill%20security%20report)** (subject: *Skill security report*) · [What the report includes →](SERVICES.md)
+
 ## Quick start
 
 ```bash
@@ -145,6 +151,8 @@ Regex catches known phrasings; a model also catches paraphrased manipulation ("f
 | `--badge grade.svg` | README badge |
 | `--fail-on high` | Exit 1 on security findings at or above a severity (default `high`; `none` to disable) |
 
+The terminal scorecard ends with a one-line AIMM Consulting contact; set `SKILL_SHIELD_QUIET=1` to hide it (Markdown, JSON and SARIF output never include it).
+
 Silence a reviewed line with a trailing comment: `# skill-shield: ignore SS-EXE-001`, or pass `--ignore RULE` globally. List every rule with `skill-shield rules`.
 
 ### Grading
@@ -242,6 +250,6 @@ skill-shield is built and maintained by **[@manishgoel90](https://github.com/man
 | 💸 **Token & cost optimisation** | Profiling and compressing system prompts, skills and agent context to cut API spend and improve accuracy. |
 | 🛠️ **CI guardrails** | skill-shield (or custom rules) wired into your pipeline so nothing unreviewed reaches your developers' agents. |
 
-**📩 [info@aimmconsulting.in](mailto:info@aimmconsulting.in)**. Tell me what you're building.
+**📩 [info@aimmconsulting.in](mailto:info@aimmconsulting.in?subject=Skill%20security%20report)**. Tell me what you're building. Details of the company report: [SERVICES.md](SERVICES.md).
 
 If skill-shield caught something for you, a ⭐ helps others find it.

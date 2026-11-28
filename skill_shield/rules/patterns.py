@@ -289,7 +289,7 @@ def scan(f: SourceFile, rules: Optional[List[Rule]] = None) -> List[Finding]:
                 sev, title = Severity.LOW, title + " (printed text, not executed)"
             elif f.kind in PROSE and sev > Severity.LOW and rule.id not in NO_CAUTION_DOWNGRADE and (
                     CAUTION.search(before)
-                    or (rule.id.startswith(("SS-INJ", "SS-EXE-004", "SS-EXF-002")) and before.rstrip()[-1:] in QUOTES and before.rstrip())
+                    or (rule.id.startswith(("SS-INJ", "SS-EXE-004", "SS-EXF-002")) and before != "" and before[-1] in QUOTES)
                     or (f.kind in ("skill_md", "markdown") and line_text.lstrip().startswith("|") and rule.id != "SS-EXE-001")):
                 sev, title = Severity.LOW, title + " (cautionary/quoted context)"
             findings.append(Finding(rule.id, sev, rule.category, title, f.path, ln,

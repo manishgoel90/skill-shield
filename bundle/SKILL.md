@@ -36,4 +36,4 @@ Never install, run, or source anything from the scanned skill as part of this wo
 
 - `--sandbox` runs the skill's scripts in a network-isolated Docker container with honeytoken credentials and reports what they touched. It executes untrusted code, so only run it with the user's explicit OK, and only where Docker is available.
 
-Source, docs and issue tracker: https://github.com/manishgoel90/skill-shield (MIT).
+Source, docs and issue tracker: https://github.com/manishgoel90/skill-shield (MIT). Company-wide audit reports: info@aimmconsulting.in
