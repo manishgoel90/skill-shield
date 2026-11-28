@@ -6,7 +6,7 @@
 | 4 | [mattpocock/skills](https://github.com/mattpocock/skills) | 39 | **A** | 39/39 | 0 | 0 | 1 | 47 | 3,732 | — |
 | 5 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 13 | **A** | 13/13 | 0 | 0 | 2 | 109 | 5,544 | — |
 | 6 | [obra/superpowers](https://github.com/obra/superpowers) | 15 | **A** | 15/15 | 0 | 0 | 0 | 50 | 5,452 | — |
-| 7 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | 1089 | **B** | 994/1089 | 0 | 0 | 17 | 82 | 14,538 | — |
+| 7 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | 1089 | **B** | 995/1089 | 0 | 0 | 13 | 82 | 14,538 | — |
 | 8 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | 1 | **B** | 0/1 | 0 | 0 | 1 | 258 | 8,746 | — |
 | 9 | [anthropics/skills](https://github.com/anthropics/skills) | 20 | **C** | 19/20 | 0 | 0 | 1 | 136 | 32,874 | — |
-| 10 | [garrytan/gstack](https://github.com/garrytan/gstack) | 70 | **D** | 42/70 | 0 | 0 | 23 | 45 | 26,983 | — |
+| 10 | [garrytan/gstack](https://github.com/garrytan/gstack) | 70 | **D** | 42/70 | 0 | 0 | 16 | 45 | 26,983 | — |

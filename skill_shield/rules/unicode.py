@@ -92,10 +92,17 @@ def scan(f: SourceFile) -> List[Finding]:
         col = pos - ls
         return line.rfind("[", 0, col) > line.rfind("]", 0, col) and "]" in line[col:]
 
+    def _in_string_literal(pos: int) -> bool:
+        """An invisible character written *inside quotes* in code (e.g. `if ch == "\u200d":`) is data the
+        code handles on purpose; smuggling hides characters in identifiers, comments or prose instead."""
+        ls = text.rfind("\n", 0, pos) + 1
+        before = text[ls:pos]
+        return any(before.count(q) % 2 == 1 for q in ("\"", "'", "`"))
+
     data_file = f.kind in ("json", "yaml") or "/vendor/" in f.path or f.path.endswith((".min.js", ".cjs"))
     if f.kind in ("python", "javascript", "shell") or data_file:
         bidi_positions = [p for p in bidi_positions if not _in_char_class(p)]
-        zw_positions = [p for p in zw_positions if not _in_char_class(p)]
+        zw_positions = [p for p in zw_positions if not _in_char_class(p) and not _in_string_literal(p)]
     if data_file:
         zw_positions = []
     # ZWJ/ZWNJ between two non-ASCII characters is legitimate: emoji sequences (👨\u200d👩\u200d👧, 🏳️\u200d🌈) and

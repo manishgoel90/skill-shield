@@ -205,12 +205,12 @@ Scanned **27 Nov 2026**. The repos are the top 10 by GitHub stars from the [sela
 | 4 | [mattpocock/skills](https://github.com/mattpocock/skills) | 39 | **A** | 39/39 | 0 | 0 | 1 | 47 | 3,732 | — |
 | 5 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 13 | **A** | 13/13 | 0 | 0 | 2 | 109 | 5,544 | — |
 | 6 | [obra/superpowers](https://github.com/obra/superpowers) | 15 | **A** | 15/15 | 0 | 0 | 0 | 50 | 5,452 | — |
-| 7 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | 1089 | **B** | 994/1089 | 0 | 0 | 17 | 82 | 14,538 | — |
+| 7 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | 1089 | **B** | 995/1089 | 0 | 0 | 13 | 82 | 14,538 | — |
 | 8 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | 1 | **B** | 0/1 | 0 | 0 | 1 | 258 | 8,746 | — |
 | 9 | [anthropics/skills](https://github.com/anthropics/skills) | 20 | **C** | 19/20 | 0 | 0 | 1 | 136 | 32,874 | — |
-| 10 | [garrytan/gstack](https://github.com/garrytan/gstack) | 70 | **D** | 42/70 | 0 | 0 | 23 | 45 | 26,983 | — |
+| 10 | [garrytan/gstack](https://github.com/garrytan/gstack) | 70 | **D** | 42/70 | 0 | 0 | 16 | 45 | 26,983 | — |
 
-<sub>**Worst grade** is the lowest-scoring skill in the repo; it blends security (75%) and token efficiency (25%). **Medium** findings are "worth a look", not vulnerabilities. `anthropics/skills` is a C purely on tokens: its `claude-api` skill body is ~33k tokens, while its security grade is A. `garrytan/gstack` has a `SKILL.md` at its repo root, so all 4,120 files count as one skill. Its D reflects 7 distinct capabilities a reviewer should know about (a pipe-to-shell Bun installer, ngrok tunnel docs, permission-bypass flags for CI agents, `execSync`, uploads to its own cloud runner), **not** malicious behaviour. ECC's count includes translated copies of its skills. Per-skill results: [`audits/top10-skills.csv`](audits/top10-skills.csv).</sub>
+<sub>**Worst grade** is the lowest-scoring skill in the repo; it blends security (75%) and token efficiency (25%). **Medium** findings are "worth a look", not vulnerabilities. `anthropics/skills` is a C purely on tokens: its `claude-api` skill body is ~33k tokens, while its security grade is A. `garrytan/gstack` has a `SKILL.md` at its repo root, so all 4,120 files count as one skill. Its D reflects distinct capabilities in its own code that a reviewer should know about (a pipe-to-shell Bun installer, `execSync` calls, `curl` uploads, a permission-bypass flag in a CI smoke test), **not** malicious behaviour. ECC's count includes translated copies of its skills. Per-skill results: [`audits/top10-skills.csv`](audits/top10-skills.csv).</sub>
 
 Reproduce it:
 

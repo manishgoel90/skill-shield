@@ -326,7 +326,7 @@ investor-outreach,https://github.com/affaan-m/ECC/docs/ja-JP/skills/investor-out
 ios-icon-gen,https://github.com/affaan-m/ECC/docs/ja-JP/skills/ios-icon-gen,A,A,100,A,172,2571,152,False,0,0,0
 iterative-retrieval,https://github.com/affaan-m/ECC/docs/ja-JP/skills/iterative-retrieval,A,A,100,A,58,2449,198,False,0,0,0
 java-coding-standards,https://github.com/affaan-m/ECC/docs/ja-JP/skills/java-coding-standards,A,A,100,A,71,1349,134,False,0,0,0
-jira-integration,https://github.com/affaan-m/ECC/docs/ja-JP/skills/jira-integration,A,A,92,B,99,4019,297,False,0,0,1
+jira-integration,https://github.com/affaan-m/ECC/docs/ja-JP/skills/jira-integration,A,A,98,B,99,4019,297,False,0,0,0
 jpa-patterns,https://github.com/affaan-m/ECC/docs/ja-JP/skills/jpa-patterns,A,A,100,A,50,1550,137,False,0,0,0
 knowledge-ops,https://github.com/affaan-m/ECC/docs/ja-JP/skills/knowledge-ops,A,A,100,B,122,3150,149,False,0,0,0
 kotlin-coroutines-flows,https://github.com/affaan-m/ECC/docs/ja-JP/skills/kotlin-coroutines-flows,A,A,100,A,67,2719,279,False,0,0,0
@@ -590,7 +590,7 @@ investor-materials,https://github.com/affaan-m/ECC/docs/zh-CN/skills/investor-ma
 investor-outreach,https://github.com/affaan-m/ECC/docs/zh-CN/skills/investor-outreach,A,A,100,A,100,624,76,False,0,0,0
 iterative-retrieval,https://github.com/affaan-m/ECC/docs/zh-CN/skills/iterative-retrieval,A,A,100,A,34,2176,210,False,0,0,0
 java-coding-standards,https://github.com/affaan-m/ECC/docs/zh-CN/skills/java-coding-standards,A,A,100,A,49,1200,142,False,0,0,0
-jira-integration,https://github.com/affaan-m/ECC/docs/zh-CN/skills/jira-integration,A,A,92,B,62,3159,306,False,0,0,1
+jira-integration,https://github.com/affaan-m/ECC/docs/zh-CN/skills/jira-integration,A,A,98,B,62,3159,306,False,0,0,0
 jpa-patterns,https://github.com/affaan-m/ECC/docs/zh-CN/skills/jpa-patterns,A,A,100,A,56,1400,150,False,0,0,0
 knowledge-ops,https://github.com/affaan-m/ECC/docs/zh-CN/skills/knowledge-ops,A,A,100,A,79,2080,172,False,0,0,0
 kotlin-coroutines-flows,https://github.com/affaan-m/ECC/docs/zh-CN/skills/kotlin-coroutines-flows,A,A,100,A,51,2361,279,False,0,0,0
@@ -986,7 +986,7 @@ ito-compute,https://github.com/affaan-m/ECC/skills/ito-compute,A,A,100,A,123,177
 ito-inference,https://github.com/affaan-m/ECC/skills/ito-inference,A,A,100,A,110,1474,111,False,0,0,0
 ito-training,https://github.com/affaan-m/ECC/skills/ito-training,A,A,100,A,97,1503,116,False,0,0,0
 java-coding-standards,https://github.com/affaan-m/ECC/skills/java-coding-standards,A,A,100,B,89,3327,378,False,0,0,0
-jira-integration,https://github.com/affaan-m/ECC/skills/jira-integration,B,A,90,B,46,3127,306,False,0,0,1
+jira-integration,https://github.com/affaan-m/ECC/skills/jira-integration,A,A,96,B,46,3127,306,False,0,0,0
 jpa-patterns,https://github.com/affaan-m/ECC/skills/jpa-patterns,A,A,100,A,82,1329,146,False,0,0,0
 knowledge-ops,https://github.com/affaan-m/ECC/skills/knowledge-ops,A,A,100,A,71,1715,149,False,0,0,0
 kotlin-coroutines-flows,https://github.com/affaan-m/ECC/skills/kotlin-coroutines-flows,A,A,100,A,76,2244,279,False,0,0,0
@@ -1112,7 +1112,7 @@ skill-host-compat,https://github.com/affaan-m/ECC/skills/skill-host-compat,A,A,1
 skill-scout,https://github.com/affaan-m/ECC/skills/skill-scout,A,A,100,A,53,1218,135,False,0,0,0
 skill-stocktake,https://github.com/affaan-m/ECC/skills/skill-stocktake,A,A,100,B,49,3788,240,True,0,0,0
 social-graph-ranker,https://github.com/affaan-m/ECC/skills/social-graph-ranker,A,A,100,A,77,1138,149,False,0,0,0
-social-publisher,https://github.com/affaan-m/ECC/skills/social-publisher,A,A,94,A,94,1489,138,False,0,0,1
+social-publisher,https://github.com/affaan-m/ECC/skills/social-publisher,A,A,100,A,94,1489,138,False,0,0,0
 springboot-patterns,https://github.com/affaan-m/ECC/skills/springboot-patterns,A,A,100,A,82,2863,309,False,0,0,0
 springboot-security,https://github.com/affaan-m/ECC/skills/springboot-security,A,A,100,A,80,2361,267,False,0,0,0
 springboot-tdd,https://github.com/affaan-m/ECC/skills/springboot-tdd,A,A,100,A,52,1166,153,False,0,0,0
@@ -1175,7 +1175,7 @@ web-artifacts-builder,https://github.com/anthropics/skills/skills/web-artifacts-
 webapp-testing,https://github.com/anthropics/skills/skills/webapp-testing,A,A,94,A,61,1081,90,True,0,0,1
 xlsx,https://github.com/anthropics/skills/skills/xlsx,A,A,100,A,260,2732,99,True,0,0,0
 template-skill,https://github.com/anthropics/skills/template,A,A,100,A,26,6,2,False,0,0,0
-gstack,https://github.com/garrytan/gstack,D,D,60,C,51,5943,265,False,0,0,19
+gstack,https://github.com/garrytan/gstack,D,D,60,C,51,5943,265,False,0,0,13
 autoplan,https://github.com/garrytan/gstack/autoplan,B,A,100,D,58,13170,704,True,0,0,2
 benchmark,https://github.com/garrytan/gstack/benchmark,A,A,100,C,35,10175,465,True,0,0,1
 benchmark-models,https://github.com/garrytan/gstack/benchmark-models,B,A,94,C,36,5154,279,False,0,0,2
@@ -1222,7 +1222,7 @@ gstack-openclaw-retro,https://github.com/garrytan/gstack/openclaw/skills/gstack-
 pair-agent,https://github.com/garrytan/gstack/pair-agent,A,A,100,D,34,6314,469,False,0,0,1
 plan-ceo-review,https://github.com/garrytan/gstack/plan-ceo-review,B,A,98,D,36,17750,1005,True,0,0,2
 plan-design-review,https://github.com/garrytan/gstack/plan-design-review,B,A,98,D,43,17723,859,True,0,0,2
-plan-devex-review,https://github.com/garrytan/gstack/plan-devex-review,B,A,94,D,39,14227,830,True,0,0,3
+plan-devex-review,https://github.com/garrytan/gstack/plan-devex-review,B,A,98,D,39,14227,830,True,0,0,2
 plan-eng-review,https://github.com/garrytan/gstack/plan-eng-review,B,A,100,D,71,12239,538,True,0,0,2
 plan-tune,https://github.com/garrytan/gstack/plan-tune,B,A,100,D,49,11636,738,False,0,0,2
 qa,https://github.com/garrytan/gstack/qa,B,A,98,D,40,9208,518,True,0,0,2
