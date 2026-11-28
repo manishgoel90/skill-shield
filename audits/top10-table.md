@@ -9,4 +9,4 @@
 | 7 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | 1089 | **B** | 994/1089 | 0 | 0 | 17 | 82 | 14,538 | — |
 | 8 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | 1 | **B** | 0/1 | 0 | 0 | 1 | 258 | 8,746 | — |
 | 9 | [anthropics/skills](https://github.com/anthropics/skills) | 20 | **C** | 19/20 | 0 | 0 | 1 | 136 | 32,874 | — |
-| 10 | [garrytan/gstack](https://github.com/garrytan/gstack) | 70 | **D** | 42/70 | 0 | 0 | 25 | 45 | 26,983 | — |
+| 10 | [garrytan/gstack](https://github.com/garrytan/gstack) | 70 | **D** | 42/70 | 0 | 0 | 23 | 45 | 26,983 | — |
