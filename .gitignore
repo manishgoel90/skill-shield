@@ -6,3 +6,6 @@ dist/
 .venv/
 .pytest_cache/
 *.sarif
+
+# Graphify knowledge graph (rebuilt each session by .claude/hooks/token-tools.sh)
+graphify-out/
